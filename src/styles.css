@@ -1,10 +1,6 @@
 body {
   margin: 0;
+  background: #35273a;
+  color: #fff;
   font-family: system-ui, sans-serif;
-}
-
-main {
-  max-width: 72rem;
-  margin-inline: auto;
-  padding: 1.5rem;
 }

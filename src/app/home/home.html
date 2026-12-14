@@ -1,3 +1,103 @@
+<header class="site-header">
+  <img src="images/poll-app-logo.png" alt="Poll App" width="119" height="50" />
+</header>
+
 <main>
-  <h1>Poll-App</h1>
+  <section class="hero" aria-labelledby="home-heading">
+    <h1 id="home-heading">
+      <picture>
+        <source
+          media="(max-width: 42rem)"
+          srcset="images/home-heading-mobile.png"
+          width="315"
+          height="138"
+        />
+        <img
+          src="images/home-heading.png"
+          alt="Collect Feedback, Unlock Ideas"
+          width="698"
+          height="155"
+        />
+      </picture>
+    </h1>
+    <img
+      class="hero-illustration"
+      src="images/survey-illustration.png"
+      alt=""
+      width="426"
+      height="420"
+    />
+    <p>
+      Create and share surveys in minutes – from team events to workplace culture. Collect opinions,
+      engage your audience, and turn feedback into action.
+    </p>
+  </section>
+
+  <section class="surveys" aria-labelledby="surveys-heading">
+    <h2 id="surveys-heading">
+      <img src="images/surveys-heading.png" alt="Your surveys" width="380" height="60" />
+    </h2>
+
+    @if (data(); as surveyData) {
+      <div class="survey-controls">
+        <div class="survey-tabs" role="group" aria-label="Survey status">
+          <button
+            type="button"
+            [attr.aria-pressed]="activeTab() === 'active'"
+            (click)="activeTab.set('active')"
+          >
+            Active survey
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="activeTab() === 'past'"
+            (click)="activeTab.set('past')"
+          >
+            Past survey
+          </button>
+        </div>
+        <select
+          aria-label="Filter by category"
+          [value]="selectedCategory()"
+          (change)="selectCategory(categoryFilter.value)"
+          #categoryFilter
+        >
+          <option value="">All categories</option>
+          @for (category of surveyData.categories; track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+          <option value="uncategorized">No category</option>
+        </select>
+      </div>
+
+      <div class="survey-list">
+        @for (entry of visiblePolls(); track entry.poll.id) {
+          <article class="survey-card">
+            <p class="survey-category">{{ entry.category?.name ?? 'No category' }}</p>
+            <h3>{{ entry.poll.title }}</h3>
+
+            @if (entry.poll.deadline !== undefined) {
+              <time
+                class="deadline"
+                [attr.datetime]="entry.poll.deadline | date: 'yyyy-MM-ddTHH:mm:ssZZZZZ'"
+              >
+                {{ entry.poll.deadline | date: 'MMM d, y, HH:mm' }}
+              </time>
+            } @else {
+              <span class="deadline">No deadline</span>
+            }
+          </article>
+        } @empty {
+          <p class="survey-message" role="status">No surveys match this filter.</p>
+        }
+      </div>
+    } @else if (loadError()) {
+      <div class="survey-message">
+        <p role="alert">The surveys could not be loaded.</p>
+        <button type="button" (click)="retryLoad()">Try again</button>
+      </div>
+    } @else {
+      <p class="survey-message" role="status">Loading surveys…</p>
+    }
+  </section>
 </main>
