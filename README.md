@@ -13,6 +13,8 @@ npm start
 
 Die App ist unter [http://localhost:4200/](http://localhost:4200/) erreichbar. In PowerShell kann bei einer gesperrten `npm.ps1` stattdessen `npm.cmd` verwendet werden.
 
+Beim ersten Start legt die App sechs Demoumfragen im Browser an. Die Fristen werden relativ zu diesem ersten Start berechnet. Die Team-Event-Umfrage startet mit 6, 3 und 1 Stimme pro Antwort, die Umfrage zu Pausen mit null Stimmen. Beim erneuten Öffnen bleiben die Fristen, eigene Umfragen und abgegebene Stimmen erhalten.
+
 ## Test und Produktionsbuild
 
 ```sh
