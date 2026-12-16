@@ -1,0 +1,146 @@
+:host {
+  display: flow-root;
+  min-height: 100dvh;
+  background: #fdfbff;
+  color: #35273a;
+}
+header,
+main {
+  width: min(76rem, calc(100% - 2rem));
+  margin-inline: auto;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 2.75rem 2.25rem;
+}
+nav ul,
+nav li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+header img {
+  display: block;
+}
+.back,
+button {
+  background: #ffcfa1;
+  color: inherit;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.65rem;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.back:hover {
+  text-decoration: underline;
+}
+article {
+  box-sizing: border-box;
+  max-width: 44rem;
+  padding: 2.5rem;
+  border-radius: 0 8rem 0 0;
+  background: #f2eff5;
+  overflow-wrap: anywhere;
+}
+.with-results {
+  display: grid;
+  grid-template-columns: minmax(0, 44fr) minmax(0, 30fr);
+  align-items: start;
+  gap: clamp(1.25rem, 3vw, 2.625rem);
+  padding-bottom: 2.5rem;
+}
+app-survey-results {
+  align-self: center;
+}
+.status {
+  display: inline-block;
+  border-radius: 0 1rem 0 0;
+  padding: 0.2rem 0.65rem;
+  background: #ffb670;
+}
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0.65rem 1rem 0.5rem 0;
+  font-size: 0.875rem;
+}
+h1 {
+  margin: 0;
+  color: #a4500d;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+}
+.description {
+  white-space: pre-line;
+}
+h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.125rem;
+}
+ol {
+  margin: 0;
+  padding-left: 2rem;
+}
+li {
+  padding: 0.35rem 0.25rem;
+}
+li::marker {
+  font-weight: 650;
+}
+.vote-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  background: transparent;
+  font-weight: 400;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.vote-option::before {
+  content: '';
+  flex: 0 0 0.8rem;
+  height: 0.8rem;
+  border: 2px solid currentColor;
+  border-radius: 0.2rem;
+}
+.vote-option:hover,
+.vote-option:focus-visible,
+.your-vote {
+  background: #ffcfa1;
+}
+.vote-option:disabled {
+  cursor: wait;
+}
+.your-vote {
+  display: inline-block;
+  margin-inline-start: 0.35rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+}
+@media (max-width: 42rem) {
+  .with-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  header {
+    padding-block: 3rem;
+  }
+  article {
+    padding: 2.5rem 0.85rem;
+    border-radius: 0 5rem 0 0;
+  }
+  .metadata {
+    margin-top: 1.1rem;
+  }
+}

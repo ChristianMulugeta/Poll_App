@@ -1,0 +1,97 @@
+<dialog
+  #dialog
+  aria-labelledby="dialog-title"
+  (close)="dismissed.emit()"
+  (cancel)="saving() && $event.preventDefault()"
+>
+  <form [formGroup]="form" (ngSubmit)="publish(deadlineField)" novalidate>
+    <header>
+      <span class="draft">Draft</span>
+      <h2 id="dialog-title">
+        <img src="images/create-survey-heading.png" alt="Create new survey" />
+      </h2>
+      <button type="button" class="cancel" [disabled]="saving()" (click)="dialog.close()">
+        Cancel ×
+      </button>
+    </header>
+    <fieldset class="fields" [disabled]="saving()">
+      <div class="details">
+        <label for="survey-title">Survey name (required)</label>
+        <input
+          id="survey-title"
+          formControlName="title"
+          autofocus
+          required
+          [attr.aria-describedby]="errors().title ? 'title-error' : null"
+        />
+        @if (errors().title) {
+          <p id="title-error" role="alert">{{ errors().title }}</p>
+        }
+        <div class="optional-fields">
+          <div>
+            <label for="survey-end">End date (optional)</label>
+            <input
+              id="survey-end"
+              type="datetime-local"
+              formControlName="deadline"
+              #deadlineField
+              [attr.aria-describedby]="errors().deadline ? 'end-error' : null"
+            />
+            @if (errors().deadline) {
+              <p id="end-error" role="alert">{{ errors().deadline }}</p>
+            }
+          </div>
+          <div>
+            <label for="survey-category">Category (optional)</label>
+            <select id="survey-category" formControlName="categoryId">
+              <option value="">No category</option>
+              @for (category of categories(); track category.id) {
+                <option [value]="category.id">{{ category.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label for="description">Description (optional)</label>
+        <textarea id="description" rows="4" formControlName="description"></textarea>
+      </div>
+      <fieldset class="answers" formArrayName="options">
+        <legend>Answers (at least two required)</legend>
+        @for (answer of answers.controls; track answer; let i = $index) {
+          <div class="answer">
+            <label [for]="'answer-' + i">{{ i + 1 }}.</label>
+            <input
+              [id]="'answer-' + i"
+              [formControlName]="i"
+              [attr.aria-label]="'Answer ' + (i + 1)"
+              required
+              [attr.aria-describedby]="errors().options ? 'answers-error' : null"
+            />
+            @if (answers.length > minimumAnswers) {
+              <button
+                type="button"
+                [attr.aria-label]="'Remove answer ' + (i + 1)"
+                (click)="answers.removeAt(i)"
+              >
+                ×
+              </button>
+            }
+          </div>
+        }
+        @if (errors().options) {
+          <p id="answers-error" role="alert">{{ errors().options }}</p>
+        }
+        <button type="button" class="add" (click)="addAnswer()">Add answer ⊕</button>
+      </fieldset>
+    </fieldset>
+    @if (saveError()) {
+      <p role="alert">{{ saveError() }}</p>
+    }
+    <footer>
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Publishing…' : 'Publish' }}
+      </button>
+    </footer>
+  </form>
+</dialog>

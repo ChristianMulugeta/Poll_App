@@ -1,0 +1,74 @@
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 26rem;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 1.65rem;
+  margin: 0;
+}
+h2 img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.total {
+  margin: 1rem 0;
+}
+dl {
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+dt {
+  font-weight: 600;
+}
+dd {
+  display: grid;
+  grid-template-columns: auto 1fr 4ch;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.track,
+.track span {
+  display: block;
+  height: 0.875rem;
+  border-radius: 0 1rem 1rem 0;
+}
+.track {
+  background: #ececec;
+}
+.track span {
+  background: #ffb670;
+}
+strong {
+  color: #a4500d;
+  text-align: right;
+}
+.toggle {
+  display: none;
+}
+@media (max-width: 42rem) {
+  :host {
+    padding-inline: 0.85rem;
+    max-width: none;
+  }
+  .toggle {
+    display: inline-block;
+    margin: 0 0 1rem;
+    padding: 0.5rem 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .collapsed {
+    display: none;
+  }
+}

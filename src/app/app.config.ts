@@ -4,16 +4,19 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withInMemoryScrolling } from '@angular/router';
+
 import { routes } from './app.routes';
 import { PollStore } from './polls/poll-store';
 
-export const appConfig: ApplicationConfig = {
+const APP_CONFIG: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
     provideAppInitializer(() => {
       void inject(PollStore).load();
     }),
   ],
 };
+
+export { APP_CONFIG as appConfig };

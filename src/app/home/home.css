@@ -51,12 +51,20 @@
   align-self: start;
 }
 
-.hero p {
+.hero-intro {
   grid-area: intro;
   align-self: start;
   margin-top: 2.5rem;
   font-size: 1.375rem;
   line-height: 1.4;
+}
+
+.hero .new-survey {
+  margin-top: 1.5rem;
+  padding: 0.65rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--peach);
+  font-weight: 700;
 }
 
 .hero-illustration {
@@ -135,6 +143,51 @@ select:focus-visible {
   gap: 1rem;
 }
 
+.ending-soon {
+  margin-bottom: 3rem;
+}
+
+.ending-soon h3 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+.highlight-list {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.highlight-card {
+  flex: 0 0 min(20rem, 82%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  min-height: 19.375rem;
+  padding: 2.5rem 2.75rem 3.75rem;
+  border-radius: 0 5rem 0 0;
+  color: var(--ink);
+  background: #faf5ff;
+  overflow-wrap: anywhere;
+  scroll-snap-align: start;
+}
+
+.highlight-card p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.highlight-card h4 {
+  margin: 0.5rem 0 1rem;
+  font-size: 1.625rem;
+}
+
+.highlight-card .deadline {
+  align-self: start;
+}
+
 .survey-card {
   display: flex;
   flex-direction: column;
@@ -149,6 +202,28 @@ select:focus-visible {
 .survey-category {
   color: var(--peach);
   line-height: 1.35;
+}
+
+.survey-card,
+.highlight-card {
+  position: relative;
+}
+
+.surveys article a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Die gesamte Karte gehört zum Link in der Überschrift. */
+.surveys article a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.surveys article a:hover,
+.surveys article a:focus-visible {
+  text-decoration: underline;
 }
 
 .survey-card h3 {
@@ -175,6 +250,16 @@ select:focus-visible {
 }
 
 @media (max-width: 42rem) {
+  .highlight-card {
+    flex-basis: min(15.625rem, 82%);
+    min-height: 14.625rem;
+    padding: 1.5rem 1rem;
+  }
+
+  .highlight-card h4 {
+    font-size: 1.5rem;
+  }
+
   .site-header {
     padding-top: 3rem;
   }
@@ -192,7 +277,7 @@ select:focus-visible {
     justify-self: center;
   }
 
-  .hero p {
+  .hero-intro {
     margin-top: 0;
     font-size: 1.125rem;
   }

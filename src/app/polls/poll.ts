@@ -32,3 +32,9 @@ export interface NewPoll {
   categoryId?: string;
   deadline?: number;
 }
+
+export interface PollData {
+  readonly categories: readonly Category[];
+  readonly polls: readonly Poll[];
+  readonly votes: readonly Vote[];
+}

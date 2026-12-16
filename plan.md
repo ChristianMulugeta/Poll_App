@@ -20,7 +20,7 @@ Die Kennungen **S1** bis **S5** beziehen sich auf die User Stories. Die vollstä
 
 **Abgleich mit der Kurscheckliste.** Die Checkliste fordert eine Live-Auswertung und nennt dafür keine Vorgabe zum Mehrgerätebetrieb. Für Schritt 05 gilt die Browser-Demo aus der Tabelle. Zwei Tabs desselben Browserprofils teilen sich die Daten und dürfen zusammen genau eine Stimme pro Umfrage abgeben. Ob die Kursabnahme einen geräteübergreifenden Betrieb oder ein bestimmtes Abgabeformat verlangt, bleibt anhand der Kursvorgaben zu klären.
 
-Die beiden Originalrichtlinien waren auch beim erneuten Webabruf nicht zugänglich. Schritt 02 klärt den Zugriff und übernimmt ihre konkreten Regeln in die Prüfliste. Schritt 14 prüft die Umsetzung anhand dieser Regeln. [Coding-Konvention für HTML](https://docs.google.com/document/d/1qI49pHzrxVKayE1xHW8tp8sgM85GEjhFMZ3nfp674zQ/edit?tab=t.0#heading=h.dolfq48cnpz), [Coding-Konvention für TypeScript](https://docs.google.com/document/d/1NpzBN6BmUQvWc1KRzN_Y3cC8gGe4Q1fdWMQ5U0Lt5nY/edit?tab=t.0#heading=h.dolfq48cnpz)
+Die Originalrichtlinien waren am 15.12.2026 über den Google-Docs-Textexport zugänglich. Die Prüflisten und Ergebnisse für die Schritte 02 und 14 stehen unten im Abschnitt „Prüfung der Code-Konventionen“. [Coding-Konvention für HTML](https://docs.google.com/document/d/1qI49pHzrxVKayE1xHW8tp8sgM85GEjhFMZ3nfp674zQ/edit?tab=t.0#heading=h.dolfq48cnpz), [Coding-Konvention für TypeScript](https://docs.google.com/document/d/1NpzBN6BmUQvWc1KRzN_Y3cC8gGe4Q1fdWMQ5U0Lt5nY/edit?tab=t.0#heading=h.dolfq48cnpz)
 
 | Schritt und Aufgabe | Voraussetzungen | Erwartetes Ergebnis | Abschlussprüfung |
 |---|---|---|---|
@@ -60,6 +60,77 @@ Die beiden Originalrichtlinien waren auch beim erneuten Webabruf nicht zugängli
 | **14 · Code-Konventionen und Build prüfen.** Alle relevanten Angular-Templates und TypeScript-Dateien anhand der Originalrichtlinien prüfen. Abweichungen korrigieren. Abhängigkeiten in einer frischen Umgebung installieren und Testlauf sowie Produktionsbuild ausführen. | Schritte 02–13 und beide Originalrichtlinien. | Geprüfter Quellcode und reproduzierbarer Produktionsbuild. | Jede anwendbare Regel aus beiden Prüflisten ist abgehakt. `npm ci`, der konfigurierte Testbefehl und `npm run build` laufen erfolgreich durch. |
 | **15 · Abnahme anhand der Zuordnungstabelle durchführen.** Mit frischen Demodaten starten. Dringlichkeit, Reiter, Filter und „Alle“ prüfen. Eine Umfrage mit dem Overlay erstellen, öffnen und abstimmen. Live-Ergebnis, Desktop-Layout, Fristübergang, Lesemodus, abgelaufene Demodaten und Neuladen prüfen. Fehler beheben und die betroffenen Fälle wiederholen. | Schritte 06–14. | Abnahmeprotokoll mit einem nachvollziehbaren Prüfergebnis je Checklistenpunkt. | Für jeden der 30 Kästchenpunkte ist ein erfolgreicher Prüfnachweis dokumentiert. Die Tests wurden im vereinbarten Live-Betriebsmodus ausgeführt. |
 | **16 · Abgabestand vorbereiten und freigeben.** Quellcode, Startanleitung, Hinweise zu Demodaten und Abnahmeprotokoll im vereinbarten Format zusammenstellen. Falls eine veröffentlichte Version gefordert ist, den Produktionsbuild am vorgesehenen Ort sowie den Direktaufruf einer Detailseite prüfen. Vorhandene Extras für die Mentoren kurz benennen. | Erfolgreicher Schritt 15 und geklärter Abgabeweg. | Vollständiger, für die Mentoren nachvollziehbarer Abgabestand. | Die App lässt sich anhand der Anleitung aus dem Abgabestand starten. Alle Prüfnachweise liegen vor. Falls Extras umgesetzt wurden, sind sie in den Abgabehinweisen aufgeführt. |
+
+## Prüfung der Code-Konventionen · 15.12.2026
+
+Geprüft wurden die sechs HTML-Dateien und alle 15 TypeScript-Dateien unter `src/`, einschließlich der Tests. Die Abschnittsnummern beziehen sich auf die jeweiligen Kursdokumente.
+
+### HTML
+
+| Fundstelle | Prüfkriterium | Ergebnis |
+|---|---|---|
+| §§ 1, 4 | Semantische Bereiche, Überschriftenfolge und passende Textauszeichnung | Erfüllt. Die Startseite gliedert Umfragengruppen mit `section` und einzelne Karten mit `article`. Die Detailseite nutzt eine geordnete Antwortliste, die Auswertung eine Beschreibungsliste. Absätze, Textzusätze und Hervorhebungen sind entsprechend ausgezeichnet. |
+| §§ 1, 3 | Bildbedeutung, Beschriftungen und Alternativtexte | Erfüllt. Bildüberschriften haben ein lesbares Textäquivalent. Die dekorative Illustration hat einen leeren Alternativtext. Das verlinkte Logo hat einen zugänglichen Linknamen. Eigenständige Abbildungen mit einer Bildunterschrift kommen in der Oberfläche nicht vor. |
+| §§ 2, 6 | Lesbare Gliederung, englische Bezeichner, Formatierung und Trennung von Layout und Inhalt | Erfüllt. Alle Komponenten verwenden externe Templates. CSS übernimmt das Layout, Angular bindet die berechnete Balkenbreite. Die App verwendet eigene Umfragetexte. |
+| § 3 | Navigation, E-Mail-Links und Datentabellen | Erfüllt für die vorhandene Navigation. Der Rückweg zur Umfragenliste steht in einer Liste innerhalb von `nav`. E-Mail-Adressen und Datentabellen kommen in der App nicht vor. |
+| § 5 | Dokumenttyp, Sprache, Zeichensatz, Seitentitel und Favicon | Erfüllt in `src/index.html`. Als Favicon dient das vorhandene Poll-App-Logo. |
+
+### TypeScript
+
+| Fundstelle | Prüfkriterium | Ergebnis |
+|---|---|---|
+| §§ 1, 2 | Dateinamen, Funktions- und Typnamen sowie feste Konstanten | Erfüllt. Zusammengesetzte Dateinamen verwenden kebab-case, Funktionen camelCase, Typen und Klassen PascalCase. Feste Fach- und Konfigurationswerte verwenden UPPER_CASE. Lokale Rechenergebnisse, Angular-Signale und Test-Mocks tragen Namen nach ihrer Funktion. |
+| §§ 1, 5 | Eine Aufgabe je Funktion und höchstens 14 Zeilen | Erfüllt. Eine Prüfung mit dem TypeScript-Syntaxbaum erfasste 135 Funktionen einschließlich Methoden, Konstruktoren und Callbacks in den Tests. Die längste umfasst 14 physische Zeilen von der Signatur bis zum Ende. |
+| §§ 1, 3 | Typen, Rückgabewerte, Semikolons, Einrückung und Importgruppen | Erfüllt. Benannte Funktionen und Methoden haben explizite Signaturen. Bei Lambdas und Angular-Bindungen liefert der typisierte Aufruf den Kontext. Kein explizites `any` im Quellbaum. Der Angular-Compiler prüft auch die Templates. Prettier prüft zwei Leerzeichen und Semikolons. |
+| § 4 | Funktionen und Methoden mit TSDoc erläutern | Erfüllt für benannte Funktionen und Methoden. Die Kommentare erläutern unter anderem die lokale Fristberechnung und die Lebensdauer der IndexedDB-Transaktionen. Die Testbeschreibungen benennen das erwartete Verhalten. |
+| § 5 | Verständliche Bedingungen, benannte fachliche Grenzen und externe Templates | Erfüllt. Die Mindestanzahl der Antworten und das Zeitfenster für bald endende Umfragen sind benannt. Formularprüfung, Ergebnisauszählung und Datenbankzugriff lassen sich getrennt nachvollziehen. |
+
+### Nachweis der frischen Installation
+
+Eine neue temporäre Projektkopie erhielt den aktuellen Quellstand samt lokalen Änderungen, Assets, Konfiguration und Lockfile. Unter Node.js 24.19.0 und npm 11.17.0 installierte `npm ci --no-audit --no-fund` 299 Pakete. npm meldete einen Hinweis zur Freigabe von Installationsskripten. Die Installation endete erfolgreich.
+
+- `npm test -- --watch=false` bestand alle 24 Tests in zwei Dateien.
+- `npm run build` erzeugte den Produktionsbuild unter `dist/poll-app/browser/`.
+- Ein zusätzlicher Chrome-Test bestätigte nach der Aufteilung des Datenbankcodes weiterhin genau eine neue Stimme bei zwei nahezu gleichzeitigen Klicks in unterschiedlichen Tabs. Nach dem Neuladen blieb die Auswahl sichtbar.
+
+## Abnahmeprotokoll · 16.12.2026
+
+Die Abnahme lief in Chrome unter einer frisch verwendeten lokalen Adresse mit sechs Demoumfragen. Die Live-Prüfung nutzte zwei Tabs desselben Browserprofils. Für die exakten Fristgrenzen kamen die automatisierten Tests mit kontrollierter Uhr zum Einsatz. Der Produktionsbuild war erfolgreich und alle 24 Tests bestanden.
+
+| Punkt | Prüfnachweis |
+|---|---|
+| S1.1 | In Chrome stand **Ending soon surveys** oberhalb der allgemeinen Liste. Team-Event und Wellness erschienen dort gemeinsam. |
+| S1.2 | Chrome zeigte das Team-Event mit der früheren Frist vor Wellness. Die automatisierten Tests bestätigen die Sortierung und die Einordnung an der 48-Stunden-Grenze. |
+| S2.1 | Die Startseite zeigte vier laufende Demoumfragen. |
+| S2.2 | **Past survey** zeigte die beiden abgelaufenen Demoumfragen zu Wellness und Team-Mittagessen. **Active survey** führte die laufenden Umfragen. |
+| S2.3 | Die Karten zeigten jeweils Kategorie, Titel und Fristangabe. |
+| S2.4 | Die Team-Event-Karte zeigte **Team activities**, das Pausenbeispiel **No category**. |
+| S2.5 | Der Titel des Team-Events war in beiden Listenbereichen ablesbar. |
+| S2.6 | Das Team-Event hatte eine datierte Frist. Beim Pausenbeispiel stand **No deadline**. |
+| S2.7 | Der Filter **Gaming & Entertainment** zeigte bei den laufenden Umfragen nur die Gaming-Karte. |
+| S2.8 | Bei **Past survey** zeigte der Filter **Health & Wellness** nur die Wellness-Session. Der automatisierte Reiterwechsel bestätigte, dass jeder Reiter seine Auswahl behält. |
+| S2.9 | Nach Auswahl von **All categories** erschienen beide abgelaufenen Umfragen wieder. Der automatisierte Test bestätigt die Rückkehr zu allen vier laufenden Beispielen nach demselben Zurücksetzen. |
+| S3.1 | Auf der Startseite war **New survey** sichtbar und anklickbar. |
+| S3.2 | **New survey** öffnete den Dialog **Create new survey** auf der Startseite. Nach **Publish** schloss er sich und die neue Karte erschien unter **Active survey**. |
+| S3.3 | Titel und mindestens zwei Antworten waren als Pflichtangaben gekennzeichnet. Datum, Kategorie und Beschreibung trugen den Hinweis **optional**. |
+| S3.4 | Ein leerer Titel und leere Antworten verhinderten das Speichern. Mit Titel und zwei unterschiedlichen Antworten ließ sich die Umfrage anlegen. |
+| S3.5 | In Chrome ließ sich eine Umfrage mit Beschreibung und ohne Datum speichern. Im automatisierten Test funktionierte das Speichern auch ohne Beschreibung. |
+| S3.6 | Chrome zeigte Meldungen für Titel und Antworten. Automatisierte Tests bestätigten Meldungen für doppelte Antworten und eine vergangene Frist. |
+| S4.1 | Ein Klick auf die Archivkarte zum Team-Mittagessen öffnete ihre Detailansicht. Der automatisierte Test bestätigte zusätzlich die Navigation aus **Ending soon surveys**. |
+| S4.2 | Die Detailansicht zeigte Status, Kategorie, Fristangabe, Frage, Optionen und Auswertung. |
+| S4.3 | Der Titel **Abnahme: Welcher Termin passt?** erschien nach dem Direktaufruf als Überschrift. |
+| S4.4 | Die Antworten **Montag** und **Mittwoch** erschienen als auswählbare Optionen. |
+| S4.5 | Die eingegebene Beschreibung erschien in der Detailansicht zusammen mit **No category** und **No deadline**. |
+| S4.6 | Die Team-Event-Auswertung wechselte im zweiten Chrome-Tab ohne Neuladen von 10 auf 11 Stimmen. |
+| S4.7 | Das Team-Mittagessen zeigte zwei lesbare Antworten und 7 Stimmen im Endergebnis. Die automatisierten Tests bestätigten den Lesemodus, die Sperre genau bei Fristablauf und den Wechsel in **Past survey**. |
+| S5.1 | Ein Klick auf **Montag** gab in der neu angelegten Umfrage eine Stimme ab und markierte die Auswahl mit **Your vote**. |
+| S5.2 | Die Team-Event-Auswertung zeigte schon vor dem Klick 10 Stimmen und die Anteile 60 %, 30 % und 10 %. Die neue Umfrage zeigte vor der Stimmabgabe 0 Stimmen. |
+| S5.3 | In der Desktop-Ansicht stand die Auswertung rechts neben den Antworten. Bei schmalem CSS-Viewport erschien sie darunter und ließ sich ein- und ausklappen. |
+| S5.4 | Nach Auswahl von **Cooking class** stieg der Optionswert von 6 auf 7 und die Summe von 10 auf 11. Auswahl und Ergebnis blieben nach Neuladen erhalten. |
+| C1 | Die HTML-Prüfliste oben dokumentiert den Abgleich mit der Kursrichtlinie. |
+| C2 | Die TypeScript-Prüfliste oben dokumentiert den Abgleich mit der Kursrichtlinie. |
+
+**Stand der Abgabe.** Die 30 Kästchenpunkte für die lokale Browser-Demo sind geprüft (E1). Der Quellcode, die [Startanleitung mit Demorundgang](README.md) und dieses Protokoll liegen im Projekt bereit. Für die Mentoren sind die gespeicherte Filterauswahl je Reiter und die einklappbare mobile Auswertung als zusätzliche Bedienhilfen dokumentiert (E2). Das verbindliche Abgabeformat, der Einreichungsort und eine eventuelle Anforderung an geräteübergreifende Live-Daten sind noch zu klären.
 
 ## Zuordnung der Checklistenpunkte
 

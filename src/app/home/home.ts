@@ -1,13 +1,23 @@
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { isPollClosed, sortPollsByDeadline } from '../polls/poll-rules';
+
+import type { Category } from '../polls/poll';
+import {
+  ONE_DAY,
+  ONE_SECOND,
+  isPollClosed,
+  isPollEndingSoon,
+  sortPollsByDeadline,
+} from '../polls/poll-rules';
 import { PollStore } from '../polls/poll-store';
+import { SurveyDialog } from '../survey-dialog/survey-dialog';
 
 type SurveyTab = 'active' | 'past';
 
 @Component({
   selector: 'app-home',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink, SurveyDialog],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -18,6 +28,7 @@ export class Home {
 
   protected readonly data = this.pollStore.data;
   protected readonly loadError = this.pollStore.loadError;
+  protected readonly showSurveyDialog = signal(false);
   protected readonly activeTab = signal<SurveyTab>('active');
   protected readonly selectedCategory = computed(() => this.categoryByTab()[this.activeTab()]);
 
@@ -27,31 +38,54 @@ export class Home {
 
     const showClosed = this.activeTab() === 'past';
     const now = this.now();
-    const selectedCategory = this.selectedCategory();
     const pollsInTab = data.polls.filter((poll) => isPollClosed(poll, now) === showClosed);
-
     return sortPollsByDeadline(pollsInTab)
       .map((poll) => ({
         poll,
         category: data.categories.find((item) => item.id === poll.categoryId),
       }))
-      .filter(({ category }) => {
-        if (selectedCategory === '') return true;
-        return selectedCategory === (category?.id ?? 'uncategorized');
-      });
+      .filter(({ category }) => this.matchesCategory(category));
   });
 
+  /** Unbekannte und fehlende Kategorien erscheinen unter „No category“. */
+  private matchesCategory(category?: Category): boolean {
+    return (
+      this.selectedCategory() === '' ||
+      this.selectedCategory() === (category?.id ?? 'uncategorized')
+    );
+  }
+
+  protected readonly endingSoonPolls = computed(() => {
+    if (this.activeTab() !== 'active') return [];
+
+    const now = this.now();
+    return this.visiblePolls().filter(({ poll }) => isPollEndingSoon(poll, now));
+  });
+
+  /** Rundet angebrochene Tage für die Fristanzeige auf. */
+  protected daysUntil(deadline: number): number {
+    return Math.ceil((deadline - this.now()) / ONE_DAY);
+  }
+
+  /** Aktualisiert die Frist auch bei geöffneter Ansicht. */
   constructor() {
-    // Eine Umfrage kann ablaufen, während die Startseite geöffnet ist.
-    const timer = setInterval(() => this.now.set(Date.now()), 1000);
+    const timer = setInterval(() => this.now.set(Date.now()), ONE_SECOND);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
+  /** Merkt sich die Kategorie für den aktuellen Reiter. */
   protected selectCategory(categoryId: string): void {
     this.categoryByTab.update((filters) => ({ ...filters, [this.activeTab()]: categoryId }));
   }
 
+  /** Wiederholt einen fehlgeschlagenen Leseversuch. */
   protected retryLoad(): void {
     void this.pollStore.load();
+  }
+
+  /** Macht die gerade veröffentlichte Umfrage unter allen laufenden sichtbar. */
+  protected showPublishedSurvey(): void {
+    this.activeTab.set('active');
+    this.selectCategory('');
   }
 }

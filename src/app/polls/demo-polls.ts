@@ -2,11 +2,11 @@ import type { Category, Poll, Vote } from './poll';
 
 const ONE_HOUR = 60 * 60 * 1000;
 
-const teamActivities = { id: 'team-activities', name: 'Team activities' };
-const healthAndWellness = { id: 'health-and-wellness', name: 'Health & Wellness' };
-const gaming = { id: 'gaming', name: 'Gaming & Entertainment' };
+const TEAM_ACTIVITIES: Category = { id: 'team-activities', name: 'Team activities' };
+const HEALTH_AND_WELLNESS: Category = { id: 'health-and-wellness', name: 'Health & Wellness' };
+const GAMING: Category = { id: 'gaming', name: 'Gaming & Entertainment' };
 
-const categories: Category[] = [teamActivities, healthAndWellness, gaming];
+const CATEGORIES: Category[] = [TEAM_ACTIVITIES, HEALTH_AND_WELLNESS, GAMING];
 
 interface DemoPoll {
   id: string;
@@ -16,11 +16,11 @@ interface DemoPoll {
   options: { text: string; voteCount: number }[];
 }
 
-const demoPolls: DemoPoll[] = [
+const DEMO_POLLS: DemoPoll[] = [
   {
     id: 'demo-team-event',
     title: 'Let’s Plan the Next Team Event Together',
-    categoryId: teamActivities.id,
+    categoryId: TEAM_ACTIVITIES.id,
     hoursUntilDeadline: 24,
     options: [
       { text: 'Cooking class', voteCount: 6 },
@@ -31,7 +31,7 @@ const demoPolls: DemoPoll[] = [
   {
     id: 'demo-wellness',
     title: 'Fit & wellness survey!',
-    categoryId: healthAndWellness.id,
+    categoryId: HEALTH_AND_WELLNESS.id,
     hoursUntilDeadline: 48,
     options: [
       { text: 'Stretching break', voteCount: 2 },
@@ -41,7 +41,7 @@ const demoPolls: DemoPoll[] = [
   {
     id: 'demo-gaming',
     title: 'Gaming habits and favorite games!',
-    categoryId: gaming.id,
+    categoryId: GAMING.id,
     hoursUntilDeadline: 72,
     options: [
       { text: 'Strategy games', voteCount: 3 },
@@ -59,7 +59,7 @@ const demoPolls: DemoPoll[] = [
   {
     id: 'demo-team-lunch',
     title: 'Where should we go for team lunch?',
-    categoryId: teamActivities.id,
+    categoryId: TEAM_ACTIVITIES.id,
     hoursUntilDeadline: -24,
     options: [
       { text: 'Pizza place', voteCount: 5 },
@@ -69,7 +69,7 @@ const demoPolls: DemoPoll[] = [
   {
     id: 'demo-wellness-session',
     title: 'Which wellness session would you join?',
-    categoryId: healthAndWellness.id,
+    categoryId: HEALTH_AND_WELLNESS.id,
     hoursUntilDeadline: -48,
     options: [
       { text: 'Mindfulness', voteCount: 2 },
@@ -78,29 +78,43 @@ const demoPolls: DemoPoll[] = [
   },
 ];
 
-export function createDemoData(startTime: number) {
-  const polls: Poll[] = [];
+interface DemoData {
+  categories: Category[];
+  polls: Poll[];
+  votes: Vote[];
+}
+
+/** Erstellt reproduzierbare Demodaten mit Fristen relativ zum ersten Start. */
+export function createDemoData(startTime: number): DemoData {
+  const polls = DEMO_POLLS.map((demo) => createDemoPoll(demo, startTime));
+  const votes = DEMO_POLLS.flatMap((demo, index) => createDemoVotes(demo, polls[index]));
+  return { categories: CATEGORIES, polls, votes };
+}
+
+/** Ordnet jeder Option eine stabile ID zu und berechnet die optionale Frist. */
+function createDemoPoll(demo: DemoPoll, startTime: number): Poll {
+  const hours = demo.hoursUntilDeadline;
+  return {
+    id: demo.id,
+    title: demo.title,
+    categoryId: demo.categoryId,
+    options: demo.options.map((option, index) => ({
+      id: `${demo.id}-option-${index + 1}`,
+      text: option.text,
+    })),
+    deadline: hours === undefined ? undefined : startTime + hours * ONE_HOUR,
+  };
+}
+
+/** Jede Beispielstimme gehört zu einer eigenen fiktiven Person. */
+function createDemoVotes(demo: DemoPoll, poll: Poll): Vote[] {
   const votes: Vote[] = [];
-
-  for (const demo of demoPolls) {
-    const poll: Poll = { id: demo.id, title: demo.title, categoryId: demo.categoryId, options: [] };
-    if (demo.hoursUntilDeadline !== undefined) {
-      poll.deadline = startTime + demo.hoursUntilDeadline * ONE_HOUR;
+  for (const [index, option] of demo.options.entries()) {
+    const optionId = poll.options[index].id;
+    for (let number = 1; number <= option.voteCount; number++) {
+      const id = `${optionId}-vote-${number}`;
+      votes.push({ id, pollId: poll.id, optionId, voterId: id });
     }
-
-    for (const [index, demoOption] of demo.options.entries()) {
-      const optionId = `${poll.id}-option-${index + 1}`;
-      poll.options.push({ id: optionId, text: demoOption.text });
-
-      // Jede Beispielstimme gehört zu einer eigenen Person.
-      for (let number = 1; number <= demoOption.voteCount; number++) {
-        const voteId = `${optionId}-vote-${number}`;
-        votes.push({ id: voteId, pollId: poll.id, optionId, voterId: voteId });
-      }
-    }
-
-    polls.push(poll);
   }
-
-  return { categories, polls, votes };
+  return votes;
 }

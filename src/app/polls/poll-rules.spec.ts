@@ -4,81 +4,73 @@ import { isPollClosed, isPollEndingSoon, sortPollsByDeadline, validateNewPoll } 
 const NOW = Date.parse('2026-12-09T12:00:00Z');
 const IN_48_HOURS = Date.parse('2026-12-11T12:00:00Z');
 
-const newPoll: NewPoll = { title: 'Wann treffen wir uns?', options: ['Heute', 'Morgen'] };
-const poll: Poll = {
+const NEW_POLL: NewPoll = { title: 'Wann treffen wir uns?', options: ['Heute', 'Morgen'] };
+const POLL: Poll = {
   id: 'poll-1',
-  title: newPoll.title,
+  title: NEW_POLL.title,
   options: [
     { id: 'option-1', text: 'Heute' },
     { id: 'option-2', text: 'Morgen' },
   ],
 };
 
-describe('validateNewPoll', () => {
-  it('akzeptiert eine Umfrage ohne optionale Angaben', () => {
-    expect(validateNewPoll(newPoll, NOW)).toEqual({});
-  });
-
-  it('meldet einen leeren Titel und zu wenige Optionen', () => {
-    const errors = validateNewPoll({ title: '   ', options: ['Heute'] }, NOW);
-
-    expect(errors.title).toBeDefined();
-    expect(errors.options).toBeDefined();
-  });
-
-  it('meldet ein leeres Optionsfeld', () => {
-    const errors = validateNewPoll({ ...newPoll, options: ['Heute', '   '] }, NOW);
-
-    expect(errors.options).toBeDefined();
-  });
-
-  it('erkennt doppelte Optionen trotz Leerzeichen und unterschiedlicher Schreibweise', () => {
-    const errors = validateNewPoll({ ...newPoll, options: ['Heute', ' heute ', 'Morgen'] }, NOW);
-
-    expect(errors.options).toBeDefined();
-  });
-
-  it('verlangt eine gültige Deadline in der Zukunft, wenn eine angegeben ist', () => {
-    expect(validateNewPoll({ ...newPoll, deadline: NaN }, NOW).deadline).toBeDefined();
-    expect(validateNewPoll({ ...newPoll, deadline: NOW - 1 }, NOW).deadline).toBeDefined();
-    expect(validateNewPoll({ ...newPoll, deadline: NOW }, NOW).deadline).toBeDefined();
-    expect(validateNewPoll({ ...newPoll, deadline: NOW + 1 }, NOW)).toEqual({});
-  });
+it('akzeptiert eine Umfrage ohne optionale Angaben', () => {
+  expect(validateNewPoll(NEW_POLL, NOW)).toEqual({});
 });
 
-describe('isPollClosed', () => {
-  it('schliesst eine Umfrage genau zum Zeitpunkt ihrer Deadline', () => {
-    const datedPoll = { ...poll, deadline: NOW };
+it('meldet einen leeren Titel und zu wenige Optionen', () => {
+  const errors = validateNewPoll({ title: '   ', options: ['Heute'] }, NOW);
 
-    expect(isPollClosed(datedPoll, NOW - 1)).toBe(false);
-    expect(isPollClosed(datedPoll, NOW)).toBe(true);
-  });
-
-  it('lässt eine Umfrage ohne Deadline offen', () => {
-    expect(isPollClosed(poll, NOW)).toBe(false);
-  });
+  expect(errors.title).toBeDefined();
+  expect(errors.options).toBeDefined();
 });
 
-describe('isPollEndingSoon', () => {
-  it('zählt eine laufende Umfrage mit genau 48 Stunden Restzeit dazu', () => {
-    expect(isPollEndingSoon({ ...poll, deadline: IN_48_HOURS }, NOW)).toBe(true);
-    expect(isPollEndingSoon({ ...poll, deadline: IN_48_HOURS + 1 }, NOW)).toBe(false);
-  });
+it('meldet ein leeres Optionsfeld', () => {
+  const errors = validateNewPoll({ ...NEW_POLL, options: ['Heute', '   '] }, NOW);
 
-  it('schliesst abgelaufene Umfragen und Umfragen ohne Deadline aus', () => {
-    expect(isPollEndingSoon({ ...poll, deadline: NOW }, NOW)).toBe(false);
-    expect(isPollEndingSoon(poll, NOW)).toBe(false);
-  });
+  expect(errors.options).toBeDefined();
 });
 
-describe('sortPollsByDeadline', () => {
-  it('sortiert nach Deadline und bei gleicher Deadline nach ID', () => {
-    const later = { ...poll, id: 'later', deadline: IN_48_HOURS };
-    const earlierA = { ...poll, id: 'earlier-a', deadline: NOW };
-    const earlierB = { ...poll, id: 'earlier-b', deadline: NOW };
-    const polls = [later, poll, earlierB, earlierA];
+it('erkennt doppelte Optionen trotz Leerzeichen und unterschiedlicher Schreibweise', () => {
+  const errors = validateNewPoll({ ...NEW_POLL, options: ['Heute', ' heute ', 'Morgen'] }, NOW);
 
-    expect(sortPollsByDeadline(polls)).toEqual([earlierA, earlierB, later, poll]);
-    expect(polls).toEqual([later, poll, earlierB, earlierA]);
-  });
+  expect(errors.options).toBeDefined();
+});
+
+it('verlangt eine gültige Deadline in der Zukunft, wenn eine angegeben ist', () => {
+  expect(validateNewPoll({ ...NEW_POLL, deadline: NaN }, NOW).deadline).toBeDefined();
+  expect(validateNewPoll({ ...NEW_POLL, deadline: NOW - 1 }, NOW).deadline).toBeDefined();
+  expect(validateNewPoll({ ...NEW_POLL, deadline: NOW }, NOW).deadline).toBeDefined();
+  expect(validateNewPoll({ ...NEW_POLL, deadline: NOW + 1 }, NOW)).toEqual({});
+});
+
+it('schliesst eine Umfrage genau zum Zeitpunkt ihrer Deadline', () => {
+  const datedPoll = { ...POLL, deadline: NOW };
+
+  expect(isPollClosed(datedPoll, NOW - 1)).toBe(false);
+  expect(isPollClosed(datedPoll, NOW)).toBe(true);
+});
+
+it('lässt eine Umfrage ohne Deadline offen', () => {
+  expect(isPollClosed(POLL, NOW)).toBe(false);
+});
+
+it('zählt eine laufende Umfrage mit genau 48 Stunden Restzeit dazu', () => {
+  expect(isPollEndingSoon({ ...POLL, deadline: IN_48_HOURS }, NOW)).toBe(true);
+  expect(isPollEndingSoon({ ...POLL, deadline: IN_48_HOURS + 1 }, NOW)).toBe(false);
+});
+
+it('schliesst abgelaufene Umfragen und Umfragen ohne Deadline aus', () => {
+  expect(isPollEndingSoon({ ...POLL, deadline: NOW }, NOW)).toBe(false);
+  expect(isPollEndingSoon(POLL, NOW)).toBe(false);
+});
+
+it('sortiert nach Deadline und bei gleicher Deadline nach ID', () => {
+  const later = { ...POLL, id: 'later', deadline: IN_48_HOURS };
+  const earlierA = { ...POLL, id: 'earlier-a', deadline: NOW };
+  const earlierB = { ...POLL, id: 'earlier-b', deadline: NOW };
+  const polls = [later, POLL, earlierB, earlierA];
+
+  expect(sortPollsByDeadline(polls)).toEqual([earlierA, earlierB, later, POLL]);
+  expect(polls).toEqual([later, POLL, earlierB, earlierA]);
 });

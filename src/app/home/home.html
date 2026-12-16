@@ -27,10 +27,21 @@
       width="426"
       height="420"
     />
-    <p>
-      Create and share surveys in minutes – from team events to workplace culture. Collect opinions,
-      engage your audience, and turn feedback into action.
-    </p>
+    <div class="hero-intro">
+      <p>
+        Create and share surveys in minutes – from team events to workplace culture. Collect
+        opinions, engage your audience, and turn feedback into action.
+      </p>
+      <button
+        class="new-survey"
+        type="button"
+        aria-haspopup="dialog"
+        [disabled]="!data()"
+        (click)="showSurveyDialog.set(true)"
+      >
+        New survey <span aria-hidden="true">⊕</span>
+      </button>
+    </div>
   </section>
 
   <section class="surveys" aria-labelledby="surveys-heading">
@@ -39,6 +50,37 @@
     </h2>
 
     @if (data(); as surveyData) {
+      @if (endingSoonPolls().length > 0) {
+        <section class="ending-soon" aria-labelledby="ending-soon-heading">
+          <h3 id="ending-soon-heading">Ending soon surveys</h3>
+          <div
+            class="highlight-list"
+            tabindex="0"
+            role="region"
+            aria-labelledby="ending-soon-heading"
+          >
+            @for (entry of endingSoonPolls(); track entry.poll.id) {
+              <article class="highlight-card">
+                <p>{{ entry.category?.name ?? 'No category' }}</p>
+                <h4>
+                  <a [routerLink]="['/surveys', entry.poll.id]">{{ entry.poll.title }}</a>
+                </h4>
+                @if (entry.poll.deadline !== undefined) {
+                  @let days = daysUntil(entry.poll.deadline);
+                  <time
+                    class="deadline"
+                    [attr.datetime]="entry.poll.deadline | date: 'yyyy-MM-ddTHH:mm:ssZZZZZ'"
+                    [title]="entry.poll.deadline | date: 'MMM d, y, HH:mm'"
+                  >
+                    Ends in {{ days }} {{ days === 1 ? 'day' : 'days' }}
+                  </time>
+                }
+              </article>
+            }
+          </div>
+        </section>
+      }
+
       <div class="survey-controls">
         <div class="survey-tabs" role="group" aria-label="Survey status">
           <button
@@ -74,7 +116,9 @@
         @for (entry of visiblePolls(); track entry.poll.id) {
           <article class="survey-card">
             <p class="survey-category">{{ entry.category?.name ?? 'No category' }}</p>
-            <h3>{{ entry.poll.title }}</h3>
+            <h3>
+              <a [routerLink]="['/surveys', entry.poll.id]">{{ entry.poll.title }}</a>
+            </h3>
 
             @if (entry.poll.deadline !== undefined) {
               <time
@@ -101,3 +145,11 @@
     }
   </section>
 </main>
+
+@if (showSurveyDialog() && data(); as surveyData) {
+  <app-survey-dialog
+    [categories]="surveyData.categories"
+    (published)="showPublishedSurvey()"
+    (dismissed)="showSurveyDialog.set(false)"
+  />
+}
