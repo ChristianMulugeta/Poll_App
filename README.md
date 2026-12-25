@@ -2,6 +2,8 @@
 
 An **Angular** app for creating surveys, voting and reviewing final results. Each browser profile stores its own polls in **IndexedDB**. Tabs on the same origin share updates, while other devices and browser profiles have independent data.
 
+[Live demo](https://christianmulugeta.github.io/Poll_App/)
+
 ## Run locally
 
 Use Node.js 24 (24.15 or later in the 24.x series) and npm 11.
@@ -31,4 +33,4 @@ npm run build
 
 Tests cover category filters, required fields, voting and deadline boundaries. The [project plan and acceptance notes](plan.md#abnahmeprotokoll--16122026) document the original requirements in German.
 
-Deploy `dist/poll-app/browser/`. Configure the server to serve `index.html` for Angular routes such as `/surveys/demo-team-event` so users can open a survey directly.
+GitHub Actions publishes `dist/poll-app/browser/` after tests and a successful build on `main`. The GitHub Pages build uses hash routing so refreshing a survey link works without server rewrites.
