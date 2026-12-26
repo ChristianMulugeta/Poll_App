@@ -4,6 +4,12 @@ An **Angular** app for creating surveys, voting and reviewing final results. Eac
 
 [Live demo](https://christianmulugeta.github.io/Poll_App/)
 
+## Screenshots
+
+![Poll App home page with the New survey button](docs/screenshots/home.webp)
+
+![Team event poll with 11 votes and a breakdown by activity](docs/screenshots/results.webp)
+
 ## Run locally
 
 Use Node.js 24 (24.15 or later in the 24.x series) and npm 11.
