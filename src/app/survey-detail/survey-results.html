@@ -5,31 +5,46 @@
   aria-controls="survey-results"
   (click)="expanded.set(!expanded())"
 >
-  {{ expanded() ? 'Close results ▴' : 'Show results ▾' }}
+  {{ expanded() ? 'Close results' : 'Show results' }}
 </button>
 <section id="survey-results" aria-labelledby="results-heading" [class.collapsed]="!expanded()">
   <h2 id="results-heading">
     @if (closed()) {
       Final results
     } @else {
-      <img src="images/survey-results-live.png" alt="Survey results live" width="249" height="32" />
+      Survey results <span>LIVE</span>
     }
   </h2>
-  <p class="total" aria-live="polite">
+  <p class="total sr-only" aria-live="polite">
     {{ results().total }} {{ results().total === 1 ? 'vote' : 'votes' }} in total
   </p>
-  <dl>
-    @for (answer of results().answers; track answer.option.id) {
-      <div>
-        <dt>{{ answer.option.text }}</dt>
-        <dd>
-          <span class="count">{{ answer.count }} {{ answer.count === 1 ? 'vote' : 'votes' }}</span>
-          <span class="track" aria-hidden="true"
-            ><span [style.width.%]="answer.percent"></span
-          ></span>
-          <strong>{{ answer.percent }}%</strong>
-        </dd>
-      </div>
+  @if (!results().total) {
+    @if (!closed()) {
+      <p>Results will be shown here after participants complete the survey.</p>
     }
-  </dl>
+    <p class="empty">There are no answers yet.</p>
+  }
+  <div [class.sr-only]="!results().total">
+    @for (question of results().questions; track $index; let number = $index) {
+      <h3>{{ number + 1 }}. {{ question.title }}</h3>
+      <dl>
+        @for (answer of question.answers; track answer.option.id) {
+          <div [title]="answer.option.text + ' (' + answer.count + ')'">
+            <dt>
+              <span class="sr-only">{{ answer.option.text }}</span>
+            </dt>
+            <dd>
+              <span class="count sr-only"
+                >{{ answer.count }} {{ answer.count === 1 ? 'vote' : 'votes' }}</span
+              >
+              <span class="track" aria-hidden="true">
+                <span [style.width.%]="answer.percent"></span>
+              </span>
+              <strong>{{ answer.percent }}%</strong>
+            </dd>
+          </div>
+        }
+      </dl>
+    }
+  </div>
 </section>

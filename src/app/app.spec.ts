@@ -38,12 +38,19 @@ const vote = vi.fn(saveVote);
 let fixture: ComponentFixture<App>;
 let root: HTMLElement;
 
-/** Simuliert die Rückmeldung des Speichers nach einer gültigen Stimme. */
-async function saveVote(pollId: string, optionId: string): Promise<void> {
+/** Simulate a successful vote. */
+async function saveVote(
+  pollId: string,
+  optionId: string,
+  additionalOptionIds: string[] = [],
+): Promise<void> {
   await Promise.resolve();
   data.update((current) => ({
     ...current,
-    votes: [...current.votes, { id: 'test-vote', pollId, optionId, voterId: LOCAL_VOTER_ID }],
+    votes: [
+      ...current.votes,
+      { id: 'test-vote', pollId, optionId, additionalOptionIds, voterId: LOCAL_VOTER_ID },
+    ],
   }));
 }
 
@@ -216,6 +223,34 @@ it('sperrt Doppelklicks und markiert die gespeicherte Stimme', async () => {
   await vote.mock.results[0].value;
   await fixture.whenStable();
   expectRecordedVote();
+});
+
+it('speichert alle Fragen gemeinsam und wertet jede Frage einzeln aus', async () => {
+  const poll = {
+    ...OWN_POLL,
+    additionalQuestions: [
+      {
+        question: 'Which days work?',
+        allowMultiple: true,
+        options: [
+          { id: 'mon', text: 'Monday' },
+          { id: 'tue', text: 'Tuesday' },
+        ],
+      },
+    ],
+  };
+  data.update((current) => ({ ...current, polls: [poll] }));
+  await openPage('/surveys/own-survey');
+  click('.vote-option');
+  expect(root.querySelector<HTMLButtonElement>('.complete')?.disabled).toBe(true);
+  click('section:nth-child(2) .vote-option');
+  click('section:nth-child(2) li:nth-child(2) .vote-option');
+  expect(vote).not.toHaveBeenCalled();
+  await clickAndWait('.complete');
+  expect(vote).toHaveBeenCalledTimes(1);
+  expect(texts('.your-vote')).toHaveLength(3);
+  expect(texts('dd strong')).toEqual(['100%', '0%', '50%', '50%']);
+  expect(texts('.total')).toEqual(['1 vote in total']);
 });
 
 /** Vergleicht die gespeicherte Auswahl und die aktualisierten Stimmenanteile. */

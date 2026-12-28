@@ -1,74 +1,136 @@
 :host {
   display: block;
-  min-width: 0;
-  max-width: 26rem;
+  width: min(100%, 315px);
+  margin-top: 96px;
   overflow-wrap: anywhere;
 }
+
 h2 {
-  font-size: 1.65rem;
+  margin: 0 0 16px;
+  font:
+    400 32px/37px 'Nerko One',
+    cursive;
+  color: var(--dark-ink);
+}
+
+h2 span {
+  color: var(--orange);
+}
+
+h3,
+p {
   margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 23px;
 }
-h2 img {
-  display: block;
-  max-width: 100%;
-  height: auto;
+
+h3 {
+  padding-left: 26px;
+  text-indent: -20px;
 }
-.total {
-  margin: 1rem 0;
+
+.empty {
+  margin-top: 145px;
+  text-align: center;
 }
+
 dl {
-  margin: 0;
   display: grid;
-  gap: 1rem;
+  gap: 12px;
+  margin: 12px 0 20px;
+  counter-reset: answer;
 }
-dt {
-  font-weight: 600;
+
+dl div {
+  display: grid;
+  grid-template-columns: 21px 1fr;
+  align-items: center;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 700;
+  counter-increment: answer;
 }
+
+dt::before {
+  content: counter(answer, upper-alpha);
+}
+
 dd {
   display: grid;
-  grid-template-columns: auto 1fr 4ch;
+  grid-template-columns: 1fr minmax(31px, max-content);
   align-items: center;
-  gap: 0.625rem;
-  margin: 0.3rem 0 0;
-  font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
+  gap: 7px;
+  margin: 0;
 }
+
 .track,
 .track span {
   display: block;
-  height: 0.875rem;
-  border-radius: 0 1rem 1rem 0;
+  height: 14px;
+  border-radius: 0 14px 14px 0;
 }
+
 .track {
-  background: #ececec;
+  background: #ededed;
 }
+
 .track span {
-  background: #ffb670;
+  background: var(--orange);
 }
+
 strong {
-  color: #a4500d;
+  color: #d79451;
+  font-weight: 800;
+  white-space: nowrap;
   text-align: right;
 }
+
 .toggle {
   display: none;
 }
-@media (max-width: 42rem) {
+
+@media (max-width: 56rem) {
   :host {
-    padding-inline: 0.85rem;
-    max-width: none;
+    margin: 0;
+    padding-inline: 14px;
+    width: auto;
   }
+
   .toggle {
-    display: inline-block;
-    margin: 0 0 1rem;
-    padding: 0.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+    padding: 7px 10px;
     border: 0;
+    border-radius: 5px;
     background: transparent;
     color: inherit;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
+    font-size: 18px;
+    font-weight: 700;
   }
+
+  .toggle::after {
+    content: '';
+    border: 8px solid transparent;
+    border-bottom: 0;
+    border-top-color: currentColor;
+  }
+
+  .toggle[aria-expanded='true']::after {
+    transform: rotate(180deg);
+  }
+
+  .toggle:hover {
+    background: var(--card-hover);
+  }
+
   .collapsed {
     display: none;
+  }
+
+  .empty {
+    margin-top: 40px;
   }
 }

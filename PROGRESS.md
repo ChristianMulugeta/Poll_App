@@ -2,9 +2,11 @@
 
 ## Stand und nächster Schritt
 
-Ausgangsstand nach Fast-Forward auf `ac6f9c8`. Schriften, Einleitung, Karten und Filter der Startseite sind umgesetzt. Die Speicherung für mehrere Fragen und Mehrfachauswahl ist vorbereitet. Als Nächstes die Detailansicht, Ergebnisse und das Formular anbinden.
+Ausgangsstand nach Fast-Forward auf `ac6f9c8`. Startseite, Speicherung, Detailansicht und Auswertung sind angepasst. Als Nächstes den bestehenden Dialog für mehrere Fragen und die Bestätigung erweitern.
 
-Prüfung am 28.12.2026: 27 Tests bestanden. Die neuen Tests prüfen mehrere Fragen, das Limit von sechs Antworten, ungültige Auswahlen und alte Einzelfragen. Die erste Frage und die erste gewählte Option nutzen die bisherigen Felder. Zusätzliche Antworten stehen im selben Datensatz und werden zusammen gespeichert.
+Prüfung am 28.12.2026: 28 Tests bestanden, Produktionsbuild ohne Warnung. Die erste Frage und die erste gewählte Option nutzen die bisherigen Felder. Zusätzliche Antworten stehen im selben Datensatz und werden zusammen gespeichert.
+
+Detailansicht in Chrome bei 1440 und 375 px geprüft, mobil die Ergebnisse auf- und zugeklappt. Figma `29-172` mit 56/50 px und `70-599` mit 14 px und Gewicht 800. Nachkontrolle für die korrigierte Titelgröße und den Umbruch bei Prozentwerten offen. Bei Einzelwahl wird sofort gespeichert. Bei mehreren Fragen oder Mehrfachauswahl bestätigt man alle Antworten zusammen. Die Prozentwerte beziehen sich auf die Auswahl je Frage.
 
 Startseite: Build mit `--base-href /Poll_App/` ohne Warnung. Lokale Chrome-Vorschau bei 320, 375, 768, 1024, 1280 und 1440 px ohne horizontalen Seitenüberlauf. Kategorienmenü geöffnet und nach Gaming gefiltert. Der Test mit drei Highlights prüft die Sortierung und die Restlaufzeit.
 
@@ -33,7 +35,7 @@ Für den letzten Sichtvergleich den auf 220 px korrigierten Highlight-Titel (Fig
 - [x] Startseite, Illustration, Highlights, Liste und Filter umsetzen.
 - [x] Datenmodell und Abstimmungsregeln für mehrere Fragen erweitern.
 - [ ] Erstellungsdialog, Fragen, Antworten und Overlays umsetzen. Das aktuelle Formular unterstützt eine Frage pro Umfrage. Bei mehreren Fragen auch bestehende Umfragen und Stimmen prüfen.
-- [ ] Detailansicht, Abstimmung und Live-Ergebnisse abgleichen.
+- [x] Detailansicht, Abstimmung und Live-Ergebnisse abgleichen.
 - [ ] Desktop, Tablet und Mobilansicht im Browser mit den Vorlagen vergleichen.
 - [ ] Beschriftungen und Code vereinfachen. Auch bestehende Kommentare und TSDoc in Tests und Anwendung auf einfaches Englisch mit höchstens zwei kurzen Sätzen prüfen.
 - [ ] Checkliste vollständig durchgehen, Abweichungen beheben und erneut prüfen. Tests und Produktionsbuild ausführen.
