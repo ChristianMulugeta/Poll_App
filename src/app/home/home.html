@@ -25,13 +25,12 @@
                   <a [routerLink]="['/surveys', entry.poll.id]">{{ entry.poll.title }}</a>
                 </h4>
                 @if (entry.poll.deadline !== undefined) {
-                  @let days = daysUntil(entry.poll.deadline);
                   <time
                     class="deadline"
                     [attr.datetime]="entry.poll.deadline | date: 'yyyy-MM-ddTHH:mm:ssZZZZZ'"
                     [title]="entry.poll.deadline | date: 'MMM d, y, HH:mm'"
                   >
-                    Ends in {{ days }} {{ days === 1 ? 'day' : 'days' }}
+                    {{ deadlineLabel(entry.poll.deadline) }}
                   </time>
                 }
               </article>
@@ -57,18 +56,24 @@
             Past survey
           </button>
         </div>
-        <select
-          aria-label="Filter by category"
-          [value]="selectedCategory()"
-          (change)="selectCategory(categoryFilter.value)"
-          #categoryFilter
-        >
-          <option value="">All categories</option>
-          @for (category of surveyData.categories; track category.id) {
-            <option [value]="category.id">{{ category.name }}</option>
+        <label class="category-select">
+          <span>Sort by categories</span>
+          <select
+            aria-label="Filter by category"
+            [value]="selectedCategory()"
+            (change)="selectCategory(categoryFilter.value)"
+            #categoryFilter
+          >
+            <option value="">All Surveys</option>
+            @for (category of surveyData.categories; track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+            <option value="uncategorized">No category</option>
+          </select>
+          @if (selectedCategory()) {
+            <small>{{ categoryName() }}</small>
           }
-          <option value="uncategorized">No category</option>
-        </select>
+        </label>
       </div>
 
       <div class="survey-list">
@@ -83,8 +88,13 @@
               <time
                 class="deadline"
                 [attr.datetime]="entry.poll.deadline | date: 'yyyy-MM-ddTHH:mm:ssZZZZZ'"
+                [title]="entry.poll.deadline | date: 'MMM d, y, HH:mm'"
               >
-                {{ entry.poll.deadline | date: 'MMM d, y, HH:mm' }}
+                @if (activeTab() === 'past') {
+                  Ended on {{ entry.poll.deadline | date: 'dd.MM.yyyy' }}
+                } @else {
+                  {{ deadlineLabel(entry.poll.deadline) }}
+                }
               </time>
             } @else {
               <span class="deadline">No deadline</span>

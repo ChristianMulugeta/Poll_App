@@ -1,0 +1,94 @@
+.category-select {
+  position: relative;
+  display: inline-grid;
+  justify-items: start;
+  color: white;
+  cursor: pointer;
+}
+
+.category-select span {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 5px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.category-select span::after {
+  content: '';
+  border: 8px solid transparent;
+  border-bottom: 0;
+  border-top-color: currentColor;
+}
+
+.category-select small {
+  margin: 8px 10px 0;
+  color: var(--orange);
+  font-size: 14px;
+}
+
+.category-select:is(:hover, :focus-within) span {
+  background: rgb(217 217 217 / 12%);
+}
+
+.category-select:is(:hover, :focus-within) span::after {
+  color: var(--orange);
+}
+
+.category-select:has(select:open) span::after {
+  transform: rotate(180deg);
+}
+
+/* Keep native keyboard and touch controls over the visible label. */
+.category-select select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  color: transparent;
+}
+
+.category-select option {
+  color: var(--ink);
+  background: white;
+}
+
+@supports (appearance: base-select) {
+  .category-select select,
+  .category-select select::picker(select) {
+    appearance: base-select;
+  }
+
+  .category-select select::picker-icon,
+  .category-select option::checkmark {
+    display: none;
+  }
+
+  .category-select select::picker(select) {
+    margin-block: 4px;
+    padding: 12px 8px;
+    border: 0;
+    border-radius: 5px;
+    background: white;
+  }
+
+  .category-select option {
+    width: fit-content;
+    padding: 4px 6px;
+    border-radius: 5px;
+    font:
+      400 14px/18px 'Mulish Variable',
+      sans-serif;
+  }
+
+  .category-select option:is(:hover, :focus-visible) {
+    background: var(--card-hover);
+  }
+}

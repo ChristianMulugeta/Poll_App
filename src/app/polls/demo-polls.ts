@@ -6,7 +6,14 @@ const TEAM_ACTIVITIES: Category = { id: 'team-activities', name: 'Team activitie
 const HEALTH_AND_WELLNESS: Category = { id: 'health-and-wellness', name: 'Health & Wellness' };
 const GAMING: Category = { id: 'gaming', name: 'Gaming & Entertainment' };
 
-const CATEGORIES: Category[] = [TEAM_ACTIVITIES, HEALTH_AND_WELLNESS, GAMING];
+export const CATEGORIES: Category[] = [
+  TEAM_ACTIVITIES,
+  HEALTH_AND_WELLNESS,
+  GAMING,
+  { id: 'education', name: 'Education & Learning' },
+  { id: 'lifestyle', name: 'Lifestyle & Preferences' },
+  { id: 'technology', name: 'Technology & Innovation' },
+];
 
 interface DemoPoll {
   id: string;
@@ -84,14 +91,14 @@ interface DemoData {
   votes: Vote[];
 }
 
-/** Erstellt reproduzierbare Demodaten mit Fristen relativ zum ersten Start. */
+/** Set demo deadlines relative to the first launch. */
 export function createDemoData(startTime: number): DemoData {
   const polls = DEMO_POLLS.map((demo) => createDemoPoll(demo, startTime));
   const votes = DEMO_POLLS.flatMap((demo, index) => createDemoVotes(demo, polls[index]));
   return { categories: CATEGORIES, polls, votes };
 }
 
-/** Ordnet jeder Option eine stabile ID zu und berechnet die optionale Frist. */
+/** Give each answer a stable ID. */
 function createDemoPoll(demo: DemoPoll, startTime: number): Poll {
   const hours = demo.hoursUntilDeadline;
   return {
@@ -106,7 +113,7 @@ function createDemoPoll(demo: DemoPoll, startTime: number): Poll {
   };
 }
 
-/** Jede Beispielstimme gehört zu einer eigenen fiktiven Person. */
+/** Each demo vote belongs to a different person. */
 function createDemoVotes(demo: DemoPoll, poll: Poll): Vote[] {
   const votes: Vote[] = [];
   for (const [index, option] of demo.options.entries()) {

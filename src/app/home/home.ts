@@ -32,6 +32,11 @@ export class Home {
   protected readonly showSurveyDialog = signal(false);
   protected readonly activeTab = signal<SurveyTab>('active');
   protected readonly selectedCategory = computed(() => this.categoryByTab()[this.activeTab()]);
+  protected readonly categoryName = computed(() => {
+    const selectedId = this.selectedCategory();
+    const category = this.data()?.categories.find((item) => item.id === selectedId);
+    return category?.name ?? 'No category';
+  });
 
   protected readonly visiblePolls = computed(() => {
     const data = this.data();
@@ -48,7 +53,7 @@ export class Home {
       .filter(({ category }) => this.matchesCategory(category));
   });
 
-  /** Unbekannte und fehlende Kategorien erscheinen unter „No category“. */
+  /** Group missing and unknown category IDs together. */
   private matchesCategory(category?: Category): boolean {
     return (
       this.selectedCategory() === '' ||
@@ -63,28 +68,29 @@ export class Home {
     return this.visiblePolls().filter(({ poll }) => isPollEndingSoon(poll, now));
   });
 
-  /** Rundet angebrochene Tage für die Fristanzeige auf. */
-  protected daysUntil(deadline: number): number {
-    return Math.ceil((deadline - this.now()) / ONE_DAY);
+  /** Count a partial day as a full day. */
+  protected deadlineLabel(deadline: number): string {
+    const days = Math.ceil((deadline - this.now()) / ONE_DAY);
+    return days === 1 ? 'Ends in 1 Day' : `Ends in ${days} Days`;
   }
 
-  /** Aktualisiert die Frist auch bei geöffneter Ansicht. */
+  /** Keep deadlines up to date while the page is open. */
   constructor() {
     const timer = setInterval(() => this.now.set(Date.now()), ONE_SECOND);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
-  /** Merkt sich die Kategorie für den aktuellen Reiter. */
+  /** Remember the filter for the current tab. */
   protected selectCategory(categoryId: string): void {
     this.categoryByTab.update((filters) => ({ ...filters, [this.activeTab()]: categoryId }));
   }
 
-  /** Wiederholt einen fehlgeschlagenen Leseversuch. */
+  /** Try loading the surveys again. */
   protected retryLoad(): void {
     void this.pollStore.load();
   }
 
-  /** Macht die gerade veröffentlichte Umfrage unter allen laufenden sichtbar. */
+  /** Show the new survey in the active list. */
   protected showPublishedSurvey(): void {
     this.activeTab.set('active');
     this.selectCategory('');

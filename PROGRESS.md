@@ -2,9 +2,17 @@
 
 ## Stand und nächster Schritt
 
-Ausgangsstand am 28.12.2026 nach Fast-Forward auf `ac6f9c8`. Die Startseite verwendet lokale Schriften und eine eigene Komponente für den oberen Bereich. Als Nächstes Highlights, Liste und Filter umsetzen. Dann Buttonbreite und Kartenpositionen nachmessen.
+Ausgangsstand nach Fast-Forward auf `ac6f9c8`. Schriften, Einleitung, Karten und Filter der Startseite sind umgesetzt. Als Nächstes das bestehende Formular und die Detailansicht anhand der Desktop- und Mobilvorlagen verbessern.
 
-Letzte Prüfung: 24 Tests bestanden, Build mit `--base-href /Poll_App/` ohne Warnung. Lokale Chrome-Vorschau bei 1440, 375 und 320 px ohne horizontalen Seitenüberlauf. Bei 1440 und 375 px lagen Logo, Einleitung und Button an den vorgesehenen Positionen. Die erste Messung ergab 130 statt 138 px Buttonbreite, daraufhin den Buchstabenabstand korrigiert.
+Letzte Prüfung am 28.12.2026: 25 Tests bestanden, Build mit `--base-href /Poll_App/` ohne Warnung. Lokale Chrome-Vorschau bei 320, 375, 768, 1024, 1280 und 1440 px ohne horizontalen Seitenüberlauf. Kategorienmenü geöffnet und nach Gaming gefiltert. Der Test mit drei Highlights prüft die Sortierung und die Restlaufzeit.
+
+| Element | 1440 px (x, y, Breite × Höhe) | 375 px (x, y, Breite × Höhe) |
+| --- | --- | --- |
+| New survey | 111, 509, 138 × 48 | 102, 742, 172 × 48 |
+| Erstes Highlight | 206, 899, 321 × 310 | 16, 1019, 250 × 233 |
+| Erste Listenkarte | 199, 1314, 513 × 130 | 16, 1427, 343 × 150 |
+
+Für den letzten Sichtvergleich den auf 220 px korrigierten Highlight-Titel (Figma `48-197`), alle sechs Kategorien und das Einblenden der zweiten Illustration prüfen. Das Design bietet bei der Illustration Spielraum für den Verlauf der Animation.
 
 ## Messwerte aus Figma
 
@@ -20,7 +28,7 @@ Letzte Prüfung: 24 Tests bestanden, Build mit `--base-href /Poll_App/` ohne War
 - [x] Auslöser der Desktop-Komponenten im Figma-Original prüfen.
 - [x] Lokale Schriften, Farbvariablen, Primärbutton und Einleitung anlegen.
 - [ ] Weitere Buttons und Interaktionszustände abgleichen.
-- [ ] Startseite, Illustration, Highlights, Liste und Filter prüfen.
+- [x] Startseite, Illustration, Highlights, Liste und Filter umsetzen.
 - [ ] Erstellungsdialog, Fragen, Antworten und Overlays umsetzen. Das aktuelle Formular unterstützt eine Frage pro Umfrage. Bei mehreren Fragen auch bestehende Umfragen und Stimmen prüfen.
 - [ ] Detailansicht, Abstimmung und Live-Ergebnisse abgleichen.
 - [ ] Desktop, Tablet und Mobilansicht im Browser mit den Vorlagen vergleichen.

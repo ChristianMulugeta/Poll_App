@@ -1,4 +1,4 @@
-import { createDemoData } from './demo-polls';
+import { CATEGORIES, createDemoData } from './demo-polls';
 import type { Category, NewPoll, Poll, PollData, Vote } from './poll';
 import { isPollClosed, validateNewPoll } from './poll-rules';
 
@@ -49,7 +49,10 @@ export async function readPollData(database: IDBDatabase): Promise<PollData> {
     requestResult<Vote[]>(transaction.objectStore('votes').getAll()),
     transactionFinished(transaction),
   ]);
-  return { categories, polls, votes };
+  // Older databases may only have the first three categories.
+  const allCategories = new Map(CATEGORIES.map((category) => [category.id, category]));
+  for (const category of categories) allCategories.set(category.id, category);
+  return { categories: [...allCategories.values()], polls, votes };
 }
 
 /** Prüft den Entwurf und vergibt feste IDs für Umfrage und Antwortoptionen. */

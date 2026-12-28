@@ -150,6 +150,18 @@ it('öffnet eine laufende Umfrage über das Highlight', async () => {
   expect(TestBed.inject(Router).url).toBe('/');
 });
 
+it('zeigt drei bald endende Umfragen nach Frist sortiert', async () => {
+  const thirdPoll = { ...OWN_POLL, deadline: START + ONE_DAY + ONE_SECOND };
+  data.update((current) => ({ ...current, polls: [thirdPoll, ...current.polls] }));
+  await openPage();
+  expect(texts(HIGHLIGHTS)).toEqual([TEAM_TITLE, OWN_POLL.title, WELLNESS_TITLE]);
+  expect(texts('.highlight-card .deadline')).toEqual([
+    'Ends in 1 Day',
+    'Ends in 2 Days',
+    'Ends in 2 Days',
+  ]);
+});
+
 it('öffnet abgeschlossene Umfragen im Lesemodus mit Endergebnis', async () => {
   await openPage();
   click(PAST_TAB);

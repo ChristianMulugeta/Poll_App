@@ -2,6 +2,7 @@
 @import '@fontsource/nerko-one/latin-400.css';
 @import '@fontsource/nokora/latin-400.css';
 @import '@fontsource/nokora/latin-700.css';
+@import './category-select.css';
 
 :root {
   --ink: #35273a;
