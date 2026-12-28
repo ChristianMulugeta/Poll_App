@@ -1,0 +1,111 @@
+:host {
+  display: block;
+}
+
+.hero {
+  max-width: 1218px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 712fr) minmax(0, 426fr);
+  grid-template-areas:
+    'heading illustration'
+    'intro illustration';
+  grid-template-rows: auto 1fr;
+  column-gap: min(6vw, 80px);
+  row-gap: 24px;
+  margin-top: 88px;
+}
+
+.hero h1,
+.hero p {
+  margin: 0;
+}
+
+.hero h1 {
+  color: var(--orange);
+  font-family: 'Nerko One', cursive;
+  font-weight: 400;
+  grid-area: heading;
+  font-size: min(8vw, 100px);
+  line-height: 0.89;
+}
+
+.hero h1 span {
+  display: block;
+}
+
+.hero-intro {
+  grid-area: intro;
+  max-width: 666px;
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.new-survey {
+  margin-top: 40px;
+}
+
+.hero-illustration {
+  grid-area: illustration;
+  align-self: center;
+  position: relative;
+}
+
+.hero-illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hover-image {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+@media (min-width: 64rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-illustration img {
+    transition: opacity 300ms ease-out;
+  }
+
+  .hero-illustration:hover .hover-image {
+    opacity: 1;
+  }
+
+  .hero-illustration:hover picture img {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 42rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: 'heading' 'illustration' 'intro';
+    row-gap: 18px;
+    margin-top: 50px;
+  }
+
+  .hero h1 {
+    max-width: 343px;
+    font-size: min(16.5vw, 62px);
+    line-height: 0.81;
+  }
+
+  .hero-illustration {
+    margin-top: 12px;
+    width: min(100%, 343px);
+    justify-self: center;
+  }
+
+  .hero-intro {
+    font-size: 18px;
+    line-height: 23px;
+  }
+
+  .new-survey {
+    display: flex;
+    margin: 54px auto 0;
+  }
+}

@@ -3,51 +3,10 @@
 </header>
 
 <main>
-  <section class="hero" aria-labelledby="home-heading">
-    <h1 id="home-heading">
-      <picture>
-        <source
-          media="(max-width: 42rem)"
-          srcset="images/home-heading-mobile.png"
-          width="315"
-          height="138"
-        />
-        <img
-          src="images/home-heading.png"
-          alt="Collect Feedback, Unlock Ideas"
-          width="698"
-          height="155"
-        />
-      </picture>
-    </h1>
-    <img
-      class="hero-illustration"
-      src="images/survey-illustration.png"
-      alt=""
-      width="426"
-      height="420"
-    />
-    <div class="hero-intro">
-      <p>
-        Create and share surveys in minutes – from team events to workplace culture. Collect
-        opinions, engage your audience, and turn feedback into action.
-      </p>
-      <button
-        class="new-survey"
-        type="button"
-        aria-haspopup="dialog"
-        [disabled]="!data()"
-        (click)="showSurveyDialog.set(true)"
-      >
-        New survey <span aria-hidden="true">⊕</span>
-      </button>
-    </div>
-  </section>
+  <app-home-intro [disabled]="!data()" (newSurvey)="showSurveyDialog.set(true)" />
 
   <section class="surveys" aria-labelledby="surveys-heading">
-    <h2 id="surveys-heading">
-      <img src="images/surveys-heading.png" alt="Your surveys" width="380" height="60" />
-    </h2>
+    <h2 id="surveys-heading">Your surveys</h2>
 
     @if (data(); as surveyData) {
       @if (endingSoonPolls().length > 0) {

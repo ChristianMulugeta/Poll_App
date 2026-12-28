@@ -12,12 +12,13 @@ import {
 } from '../polls/poll-rules';
 import { PollStore } from '../polls/poll-store';
 import { SurveyDialog } from '../survey-dialog/survey-dialog';
+import { HomeIntro } from './home-intro';
 
 type SurveyTab = 'active' | 'past';
 
 @Component({
   selector: 'app-home',
-  imports: [DatePipe, RouterLink, SurveyDialog],
+  imports: [DatePipe, RouterLink, SurveyDialog, HomeIntro],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

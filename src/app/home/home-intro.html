@@ -1,0 +1,31 @@
+<section class="hero" aria-labelledby="home-heading">
+  <h1 id="home-heading">Collect Feedback, <span>Unlock Ideas</span></h1>
+  <div class="hero-illustration">
+    <picture>
+      <source
+        media="(max-width: 42rem)"
+        srcset="images/survey-mobile.png"
+        width="343"
+        height="250"
+      />
+      <img src="images/survey-illustration.png" alt="" width="426" height="420" />
+    </picture>
+    <img class="hover-image" src="images/survey-hover.png" alt="" width="426" height="420" />
+  </div>
+  <div class="hero-intro">
+    <p>
+      Create and share surveys in minutes – from team events to workplace culture. Collect opinions,
+      engage your audience, and turn feedback into action.
+    </p>
+    <button
+      class="new-survey primary-button"
+      type="button"
+      aria-haspopup="dialog"
+      [disabled]="disabled()"
+      (click)="newSurvey.emit()"
+    >
+      New survey
+      <img src="images/add-circle.png" alt="" />
+    </button>
+  </div>
+</section>

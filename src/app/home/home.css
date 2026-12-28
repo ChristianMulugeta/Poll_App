@@ -1,92 +1,31 @@
 :host {
-  --peach: #ffcfa1;
-  --orange: #ffb670;
-  --ink: #35273a;
   display: block;
-  padding-bottom: 3rem;
-}
-
-.site-header,
-.hero,
-.surveys {
-  width: calc(100% - 2rem);
-  margin-inline: auto;
-}
-
-.site-header,
-.hero {
-  max-width: 76rem;
+  padding: 39px 16px 156px;
 }
 
 .site-header {
-  padding-block: 2.5rem 0;
+  max-width: 1218px;
+  margin-inline: auto;
 }
 
 .site-header img {
   display: block;
 }
 
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr);
-  grid-template-rows: auto 1fr;
-  grid-template-areas:
-    'heading illustration'
-    'intro illustration';
-  align-items: center;
-  column-gap: 1.5rem;
-  margin-top: 5.5rem;
-}
-
-.hero h1,
-.hero p,
-.surveys h2,
-.survey-card h3,
-.survey-category {
-  margin: 0;
-}
-
-.hero h1 {
-  grid-area: heading;
-  align-self: start;
-}
-
-.hero-intro {
-  grid-area: intro;
-  align-self: start;
-  margin-top: 2.5rem;
-  font-size: 1.375rem;
-  line-height: 1.4;
-}
-
-.hero .new-survey {
-  margin-top: 1.5rem;
-  padding: 0.65rem 1rem;
-  border-radius: 0.6rem;
-  background: var(--peach);
-  font-weight: 700;
-}
-
-.hero-illustration {
-  grid-area: illustration;
-  justify-self: start;
-}
-
-.hero img,
-.surveys h2 img {
-  display: block;
-  height: auto;
-  max-width: 100%;
-}
-
 .surveys {
-  max-width: 65rem;
-  margin-top: 6rem;
+  max-width: 1042px;
+  margin-inline: auto;
+  margin-top: 90px;
 }
 
-.surveys h2 img {
-  width: min(23.75rem, 84%);
-  margin: 0 auto 3rem;
+.surveys h2 {
+  margin: 0 0 56px;
+  text-align: center;
+  color: var(--orange);
+  font:
+    400 72px/82px 'Nerko One',
+    cursive;
+  text-shadow: 0 4px 4px rgb(0 0 0 / 25%);
 }
 
 .survey-controls,
@@ -102,13 +41,8 @@
   margin-bottom: 1.75rem;
 }
 
-button,
-select {
-  font: inherit;
-  cursor: pointer;
-}
-
-button {
+.survey-tabs button,
+.survey-message button {
   min-height: 2rem;
   padding: 0.125rem 0.75rem;
   border: 0;
@@ -117,7 +51,7 @@ button {
   color: var(--ink);
 }
 
-button[aria-pressed='true'] {
+.survey-tabs button[aria-pressed='true'] {
   background: var(--orange);
 }
 
@@ -129,12 +63,6 @@ select {
   border-radius: 0.25rem;
   color: #fff;
   background: var(--ink);
-}
-
-button:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--orange);
-  outline-offset: 3px;
 }
 
 .survey-list {
@@ -200,6 +128,7 @@ select:focus-visible {
 }
 
 .survey-category {
+  margin: 0;
   color: var(--peach);
   line-height: 1.35;
 }
@@ -227,6 +156,7 @@ select:focus-visible {
 }
 
 .survey-card h3 {
+  margin: 0;
   padding-block: 0.375rem 0.75rem;
   font-size: 1.25rem;
   font-weight: 600;
@@ -260,34 +190,19 @@ select:focus-visible {
     font-size: 1.5rem;
   }
 
-  .site-header {
-    padding-top: 3rem;
-  }
-
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    grid-template-areas: 'heading' 'illustration' 'intro';
-    row-gap: 1.5rem;
-    margin-top: 3.5rem;
-  }
-
-  .hero-illustration {
-    width: min(100%, 16.5rem);
-    justify-self: center;
-  }
-
-  .hero-intro {
-    margin-top: 0;
-    font-size: 1.125rem;
+  :host {
+    padding-block: 48px 32px;
   }
 
   .surveys {
-    margin-top: 5rem;
+    margin-top: 80px;
   }
 
-  .surveys h2 img {
-    margin-bottom: 2rem;
+  .surveys h2 {
+    margin-bottom: 42px;
+    font-size: min(14.4vw, 54px);
+    line-height: 61px;
+    text-shadow: none;
   }
 
   .survey-controls {

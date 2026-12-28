@@ -100,9 +100,7 @@ function selectCategory(value: string): void {
 
 it('zeigt die Startseite unter der Wurzelroute an', async () => {
   await openPage();
-  expect(root.querySelector('main h1 img')?.getAttribute('alt')).toBe(
-    'Collect Feedback, Unlock Ideas',
-  );
+  expect(texts('main h1')).toEqual(['Collect Feedback, Unlock Ideas']);
   expect(texts(LIST_TITLES)).toEqual([TEAM_TITLE, WELLNESS_TITLE, GAMING_TITLE, BREAK_TITLE]);
   expect(texts('.survey-card:last-child .deadline')).toEqual(['No deadline']);
 });

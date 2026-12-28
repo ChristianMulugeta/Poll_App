@@ -1,6 +1,95 @@
+@import '@fontsource-variable/mulish';
+@import '@fontsource/nerko-one/latin-400.css';
+@import '@fontsource/nokora/latin-400.css';
+@import '@fontsource/nokora/latin-700.css';
+
+:root {
+  --ink: #35273a;
+  --dark-ink: #221227;
+  --orange: #ffb770;
+  --peach: #ffcfa1;
+  --light-peach: #fee9d4;
+  --card: #faf5fe;
+  --card-hover: #f4e9fb;
+}
+
 body {
   margin: 0;
-  background: #35273a;
+  background: var(--ink);
   color: #fff;
-  font-family: system-ui, sans-serif;
+  font-family: 'Mulish Variable', sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--peach);
+  color: var(--dark-ink);
+  font:
+    700 18px/24px 'Nokora',
+    sans-serif;
+  letter-spacing: 0.8px;
+  text-decoration: none;
+  transition: background-color 300ms ease-out;
+}
+
+.primary-button img {
+  width: 0;
+  height: 24px;
+  object-fit: contain;
+  transition:
+    width 300ms ease-out,
+    margin 300ms ease-out;
+}
+
+.primary-button:is(:hover, :focus-visible):enabled {
+  background: var(--orange);
+}
+
+.primary-button:is(:hover, :focus-visible):enabled img {
+  width: 24px;
+  margin-left: 10px;
+}
+
+@media (max-width: 42rem), (hover: none) {
+  .primary-button {
+    background: var(--orange);
+  }
+
+  .primary-button img {
+    width: 24px;
+    margin-left: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary-button,
+  .primary-button img {
+    transition: none;
+  }
 }
