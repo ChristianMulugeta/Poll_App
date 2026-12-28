@@ -1,12 +1,12 @@
 import { CATEGORIES, createDemoData } from './demo-polls';
-import type { Category, NewPoll, Poll, PollData, Vote } from './poll';
-import { isPollClosed, validateNewPoll } from './poll-rules';
+import type { Category, NewPoll, NewQuestion, Poll, PollData, Question, Vote } from './poll';
+import { isPollClosed, isValidSelection, selectedOptions, validateNewPoll } from './poll-rules';
 
 export const DATABASE_NAME = 'poll-app';
 const DATABASE_VERSION = 2;
 const DEMO_DATA_VERSION = 2;
 
-/** Öffnet den Speicher und kümmert sich um das Upgrade älterer Versionen. */
+/** Open the database and upgrade older versions. */
 export function openPollDatabase(factory: IDBFactory | undefined): Promise<IDBDatabase> {
   if (!factory) return Promise.reject(new Error('Der Browserspeicher ist nicht verfügbar.'));
   return new Promise((resolve, reject) => {
@@ -17,7 +17,7 @@ export function openPollDatabase(factory: IDBFactory | undefined): Promise<IDBDa
   });
 }
 
-/** Erstellt Tabellen und den eindeutigen Index innerhalb derselben Upgrade-Transaktion. */
+/** The unique index allows one vote per poll and browser profile. */
 function upgradeDatabase(request: IDBOpenDBRequest, oldVersion: number): void {
   const database = request.result;
   if (oldVersion === 0) {
@@ -28,7 +28,7 @@ function upgradeDatabase(request: IDBOpenDBRequest, oldVersion: number): void {
   if (oldVersion < DEMO_DATA_VERSION && request.transaction) saveDemoData(request.transaction);
 }
 
-/** Legt die Demodaten nur bei der ersten Einrichtung oder beim vorgesehenen Upgrade an. */
+/** Add demo data once. */
 function saveDemoData(transaction: IDBTransaction): void {
   const categories = transaction.db.createObjectStore('categories', { keyPath: 'id' });
   const polls = transaction.objectStore('polls');
@@ -40,7 +40,7 @@ function saveDemoData(transaction: IDBTransaction): void {
   for (const vote of demo.votes) votes.add(vote);
 }
 
-/** Liest Kategorien, Umfragen und Stimmen aus einem gemeinsamen Datenstand. */
+/** Read all three stores in one transaction. */
 export async function readPollData(database: IDBDatabase): Promise<PollData> {
   const transaction = database.transaction(['categories', 'polls', 'votes']);
   const [categories, polls, votes] = await Promise.all([
@@ -55,30 +55,40 @@ export async function readPollData(database: IDBDatabase): Promise<PollData> {
   return { categories: [...allCategories.values()], polls, votes };
 }
 
-/** Prüft den Entwurf und vergibt feste IDs für Umfrage und Antwortoptionen. */
+/** Give every answer a unique ID, even across questions. */
+function prepareQuestion(input: NewQuestion): Question {
+  return {
+    question: input.question?.trim() || undefined,
+    allowMultiple: input.allowMultiple ?? false,
+    options: input.options.map((text) => ({ id: crypto.randomUUID(), text: text.trim() })),
+  };
+}
+
+/** Check the draft before saving it. */
 export function preparePoll(input: NewPoll): Poll {
   const errors = Object.values(validateNewPoll(input, Date.now()));
   if (errors.length > 0) throw new Error(errors.join(' '));
   return {
     id: crypto.randomUUID(),
     title: input.title.trim(),
-    options: input.options.map((text) => ({ id: crypto.randomUUID(), text: text.trim() })),
+    ...prepareQuestion(input),
+    additionalQuestions: input.additionalQuestions?.map(prepareQuestion),
     description: input.description?.trim() || undefined,
     categoryId: input.categoryId || undefined,
     deadline: input.deadline,
   };
 }
 
-/** Prüft die Stimme gegen den Stand innerhalb der laufenden Schreibtransaktion. */
+/** Check the latest poll in the same transaction as the vote. */
 function voteError(poll: Poll | undefined, vote: Vote): Error | undefined {
-  if (!poll?.options.some((option) => option.id === vote.optionId)) {
+  if (!poll || !isValidSelection(poll, selectedOptions(vote))) {
     return new Error('Die Antwortoption gehört zu keiner passenden Umfrage.');
   }
   if (isPollClosed(poll, Date.now())) return new Error('Diese Umfrage ist bereits abgeschlossen.');
   return undefined;
 }
 
-/** Schreibt direkt im Lese-Callback, solange IndexedDB die Transaktion aktiv hält. */
+/** Write in the callback while the IndexedDB transaction is active. */
 export function writeVote(database: IDBDatabase, vote: Vote): Promise<void> {
   const transaction = database.transaction(['polls', 'votes'], 'readwrite');
   const request: IDBRequest<Poll | undefined> = transaction.objectStore('polls').get(vote.pollId);
@@ -93,7 +103,7 @@ export function writeVote(database: IDBDatabase, vote: Vote): Promise<void> {
   });
 }
 
-/** Liefert das Ergebnis einer einzelnen IndexedDB-Anfrage. */
+/** Resolve when the request returns a value. */
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
@@ -101,7 +111,7 @@ function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   });
 }
 
-/** Bestätigt auch bei Schreibvorgängen erst den Abschluss der ganzen Transaktion. */
+/** Wait for the whole transaction to finish. */
 export function transactionFinished(transaction: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     transaction.oncomplete = () => resolve();

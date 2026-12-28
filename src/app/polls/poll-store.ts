@@ -12,7 +12,7 @@ import {
 } from './poll-database';
 
 const DATA_CHANGED = 'data-changed';
-// Alle Tabs eines Browserprofils verwenden dieselbe Teilnehmerkennung.
+// Tabs in this browser profile share one voter ID.
 export const LOCAL_VOTER_ID = 'local-profile';
 
 @Injectable({ providedIn: 'root' })
@@ -27,7 +27,7 @@ export class PollStore {
   readonly data = this.dataState.asReadonly();
   readonly loadError = this.loadErrorState.asReadonly();
 
-  /** Aktualisiert offene Ansichten bei Tabwechsel oder nach einer Änderung in einem anderen Tab. */
+  /** Refresh on focus or when another tab saves a change. */
   constructor() {
     const reload = (): void => void this.load();
     if (this.browser?.BroadcastChannel) {
@@ -40,7 +40,7 @@ export class PollStore {
     inject(DestroyRef).onDestroy(() => this.disconnect(reload));
   }
 
-  /** Gibt Listener, Kanal und Datenbank beim Beenden frei. */
+  /** Close the channel and database when the app stops. */
   private disconnect(reload: () => void): void {
     this.browser?.removeEventListener('focus', reload);
     this.channel?.close();
@@ -51,7 +51,7 @@ export class PollStore {
     );
   }
 
-  /** Nur der letzte Ladeaufruf darf den sichtbaren Datenstand ersetzen. */
+  /** Only the latest request can update the page. */
   async load(): Promise<void> {
     const loadId = ++this.latestLoadId;
     try {
@@ -64,7 +64,7 @@ export class PollStore {
     }
   }
 
-  /** Speichert eine neue Umfrage und meldet sie den offenen Tabs. */
+  /** Save a new poll and notify other tabs. */
   async createPoll(input: NewPoll): Promise<Poll> {
     const database = await this.openDatabase();
     const poll = preparePoll(input);
@@ -75,10 +75,16 @@ export class PollStore {
     return poll;
   }
 
-  /** Zählt über alle Tabs hinweg nur die erste gültige Stimme des Profils. */
-  async vote(pollId: string, optionId: string): Promise<void> {
+  /** Save all selected answers in one vote. */
+  async vote(pollId: string, optionId: string, additionalOptionIds: string[] = []): Promise<void> {
     const database = await this.openDatabase();
-    const vote: Vote = { id: crypto.randomUUID(), pollId, optionId, voterId: LOCAL_VOTER_ID };
+    const vote: Vote = {
+      id: crypto.randomUUID(),
+      pollId,
+      optionId,
+      additionalOptionIds,
+      voterId: LOCAL_VOTER_ID,
+    };
     try {
       await writeVote(database, vote);
     } catch (error) {
@@ -89,13 +95,13 @@ export class PollStore {
     await this.notifyTabsAndReload();
   }
 
-  /** Fordert nach erfolgreichem Schreiben auch in anderen Tabs neue Daten an. */
+  /** Refresh all tabs after a successful write. */
   private async notifyTabsAndReload(): Promise<void> {
     this.channel?.postMessage(DATA_CHANGED);
     await this.load();
   }
 
-  /** Teilt die laufende Verbindungsanfrage zwischen parallelen Zugriffen. */
+  /** Share the same connection across requests. */
   private openDatabase(): Promise<IDBDatabase> {
     this.databaseConnection ??= openPollDatabase(this.browser?.indexedDB)
       .then((database) => this.watchVersion(database))
@@ -106,7 +112,7 @@ export class PollStore {
     return this.databaseConnection;
   }
 
-  /** Gibt die alte Verbindung für ein Upgrade in einem anderen Tab frei. */
+  /** Let another tab upgrade the database. */
   private watchVersion(database: IDBDatabase): IDBDatabase {
     database.onversionchange = () => {
       database.close();

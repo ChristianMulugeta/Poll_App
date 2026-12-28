@@ -8,13 +8,20 @@ export interface AnswerOption {
   text: string;
 }
 
-export interface Poll {
+export interface Question {
+  question?: string;
+  allowMultiple?: boolean;
+  options: AnswerOption[];
+}
+
+// Older polls store the first question directly on the poll.
+export interface Poll extends Question {
   id: string;
   title: string;
-  options: AnswerOption[];
+  additionalQuestions?: Question[];
   description?: string;
   categoryId?: string;
-  // Zeitstempel in Millisekunden, wie ihn Date.getTime() liefert.
+  // Time in milliseconds since 1970.
   deadline?: number;
 }
 
@@ -22,12 +29,19 @@ export interface Vote {
   id: string;
   pollId: string;
   optionId: string;
+  additionalOptionIds?: string[];
   voterId: string;
 }
 
-export interface NewPoll {
-  title: string;
+export interface NewQuestion {
+  question?: string;
+  allowMultiple?: boolean;
   options: string[];
+}
+
+export interface NewPoll extends NewQuestion {
+  title: string;
+  additionalQuestions?: NewQuestion[];
   description?: string;
   categoryId?: string;
   deadline?: number;

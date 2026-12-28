@@ -1,5 +1,12 @@
 import type { NewPoll, Poll } from './poll';
-import { isPollClosed, isPollEndingSoon, sortPollsByDeadline, validateNewPoll } from './poll-rules';
+import { preparePoll } from './poll-database';
+import {
+  isPollClosed,
+  isPollEndingSoon,
+  isValidSelection,
+  sortPollsByDeadline,
+  validateNewPoll,
+} from './poll-rules';
 
 const NOW = Date.parse('2026-12-09T12:00:00Z');
 const IN_48_HOURS = Date.parse('2026-12-11T12:00:00Z');
@@ -16,6 +23,30 @@ const POLL: Poll = {
 
 it('akzeptiert eine Umfrage ohne optionale Angaben', () => {
   expect(validateNewPoll(NEW_POLL, NOW)).toEqual({});
+});
+
+it('prüft alle Fragen und erlaubt höchstens sechs Antworten pro Frage', () => {
+  const extra = { question: 'Wo?', options: ['Park', 'Park'] };
+  expect(validateNewPoll({ ...NEW_POLL, additionalQuestions: [extra] }, NOW).options).toBeDefined();
+  const options = ['A', 'B', 'C', 'D', 'E', 'F'];
+  expect(validateNewPoll({ ...NEW_POLL, options }, NOW)).toEqual({});
+  expect(validateNewPoll({ ...NEW_POLL, options: [...options, 'G'] }, NOW).options).toBeDefined();
+});
+
+it('prüft die Auswahl für jede Frage und lehnt fremde oder doppelte IDs ab', () => {
+  const poll = preparePoll({
+    ...NEW_POLL,
+    additionalQuestions: [{ question: 'Wo?', options: ['Park', 'See'], allowMultiple: true }],
+  });
+  const [today, tomorrow] = poll.options.map((option) => option.id);
+  const [park, lake] = poll.additionalQuestions![0].options.map((option) => option.id);
+  expect(isValidSelection(poll, [today, park])).toBe(true);
+  expect(isValidSelection(poll, [today, lake, park])).toBe(true);
+  expect(isValidSelection(poll, [today, tomorrow, lake])).toBe(false);
+  expect(isValidSelection(poll, [today])).toBe(false);
+  expect(isValidSelection(poll, [today, lake, lake])).toBe(false);
+  expect(isValidSelection(poll, [today, lake, 'unknown'])).toBe(false);
+  expect(isValidSelection(POLL, ['option-1'])).toBe(true);
 });
 
 it('meldet einen leeren Titel und zu wenige Optionen', () => {

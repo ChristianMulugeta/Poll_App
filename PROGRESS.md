@@ -2,9 +2,11 @@
 
 ## Stand und nächster Schritt
 
-Ausgangsstand nach Fast-Forward auf `ac6f9c8`. Schriften, Einleitung, Karten und Filter der Startseite sind umgesetzt. Als Nächstes das bestehende Formular und die Detailansicht anhand der Desktop- und Mobilvorlagen verbessern.
+Ausgangsstand nach Fast-Forward auf `ac6f9c8`. Schriften, Einleitung, Karten und Filter der Startseite sind umgesetzt. Die Speicherung für mehrere Fragen und Mehrfachauswahl ist vorbereitet. Als Nächstes die Detailansicht, Ergebnisse und das Formular anbinden.
 
-Letzte Prüfung am 28.12.2026: 25 Tests bestanden, Build mit `--base-href /Poll_App/` ohne Warnung. Lokale Chrome-Vorschau bei 320, 375, 768, 1024, 1280 und 1440 px ohne horizontalen Seitenüberlauf. Kategorienmenü geöffnet und nach Gaming gefiltert. Der Test mit drei Highlights prüft die Sortierung und die Restlaufzeit.
+Prüfung am 28.12.2026: 27 Tests bestanden. Die neuen Tests prüfen mehrere Fragen, das Limit von sechs Antworten, ungültige Auswahlen und alte Einzelfragen. Die erste Frage und die erste gewählte Option nutzen die bisherigen Felder. Zusätzliche Antworten stehen im selben Datensatz und werden zusammen gespeichert.
+
+Startseite: Build mit `--base-href /Poll_App/` ohne Warnung. Lokale Chrome-Vorschau bei 320, 375, 768, 1024, 1280 und 1440 px ohne horizontalen Seitenüberlauf. Kategorienmenü geöffnet und nach Gaming gefiltert. Der Test mit drei Highlights prüft die Sortierung und die Restlaufzeit.
 
 | Element | 1440 px (x, y, Breite × Höhe) | 375 px (x, y, Breite × Höhe) |
 | --- | --- | --- |
@@ -29,6 +31,7 @@ Für den letzten Sichtvergleich den auf 220 px korrigierten Highlight-Titel (Fig
 - [x] Lokale Schriften, Farbvariablen, Primärbutton und Einleitung anlegen.
 - [ ] Weitere Buttons und Interaktionszustände abgleichen.
 - [x] Startseite, Illustration, Highlights, Liste und Filter umsetzen.
+- [x] Datenmodell und Abstimmungsregeln für mehrere Fragen erweitern.
 - [ ] Erstellungsdialog, Fragen, Antworten und Overlays umsetzen. Das aktuelle Formular unterstützt eine Frage pro Umfrage. Bei mehreren Fragen auch bestehende Umfragen und Stimmen prüfen.
 - [ ] Detailansicht, Abstimmung und Live-Ergebnisse abgleichen.
 - [ ] Desktop, Tablet und Mobilansicht im Browser mit den Vorlagen vergleichen.
