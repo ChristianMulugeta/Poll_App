@@ -10,6 +10,7 @@ export interface AnswerOption {
 
 export interface Question {
   question?: string;
+  resultTitle?: string;
   allowMultiple?: boolean;
   options: AnswerOption[];
 }
@@ -18,6 +19,7 @@ export interface Question {
 export interface Poll extends Question {
   id: string;
   title: string;
+  multipleAnswerHint?: string;
   additionalQuestions?: Question[];
   description?: string;
   categoryId?: string;

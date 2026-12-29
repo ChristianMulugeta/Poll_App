@@ -12,7 +12,9 @@ import { LOCAL_VOTER_ID, PollStore } from './polls/poll-store';
 
 const START = Date.parse('2026-12-09T12:00:00Z');
 const TEAM_URL = '/surveys/demo-team-event';
-const TEAM_TITLE = 'Let’s Plan the Next Team Event Together';
+const TEAM_TITLE = 'Which team activity should we try?';
+const EVENT_TITLE = 'Let’s Plan the Next Team Event Together';
+const EVENT_URL = '/surveys/demo-team-event-2027';
 const WELLNESS_TITLE = 'Fit & wellness survey!';
 const GAMING_TITLE = 'Gaming habits and favorite games!';
 const BREAK_TITLE = 'What helps you recharge during a break?';
@@ -100,7 +102,13 @@ function selectCategory(value: string, selector = 'select'): void {
 it('zeigt die Startseite unter der Wurzelroute an', async () => {
   await openPage();
   expect(texts('main h1')).toEqual(['Collect Feedback, Unlock Ideas']);
-  expect(texts(LIST_TITLES)).toEqual([TEAM_TITLE, WELLNESS_TITLE, GAMING_TITLE, BREAK_TITLE]);
+  expect(texts(LIST_TITLES)).toEqual([
+    TEAM_TITLE,
+    WELLNESS_TITLE,
+    GAMING_TITLE,
+    EVENT_TITLE,
+    BREAK_TITLE,
+  ]);
   expect(texts('.survey-card:last-child .deadline')).toEqual(['No deadline']);
 });
 
@@ -140,7 +148,43 @@ it('zeigt leere Trefferlisten an und setzt den Filter zurück', async () => {
   click(ACTIVE_TAB);
   selectCategory('gaming');
   selectCategory('');
-  expect(texts(LIST_TITLES)).toHaveLength(4);
+  expect(texts(LIST_TITLES)).toHaveLength(5);
+});
+
+it('zeigt die vier Fragen und die Startwerte der Teamumfrage', async () => {
+  await openPage(EVENT_URL);
+  expect(texts('h1')).toEqual([EVENT_TITLE]);
+  expect(texts('.hint')).toHaveLength(2);
+  expect(texts('article li')).toHaveLength(16);
+  expect(texts('.total')).toEqual(['100 votes in total']);
+  expect(texts('dl:nth-of-type(1) strong')).toEqual(['27%', '44%', '3%', '26%']);
+  expect(texts('dl:nth-of-type(2) strong')).toEqual(['60%', '0%', '14%', '26%', '0%']);
+  expect(texts('dl:nth-of-type(3) strong')).toEqual(['44%', '3%', '26%', '27%']);
+  expect(texts('dl:nth-of-type(4) strong')).toEqual(['14%', '86%', '0%']);
+});
+
+it('erlaubt mehrere Termine und Aktivitäten, aber nur eine Priorität und Dauer', async () => {
+  await openPage(EVENT_URL);
+  for (let number = 1; number <= 4; number++) {
+    click(`section:nth-child(${number}) .vote-option`);
+    click(`section:nth-child(${number}) li:nth-child(2) .vote-option`);
+  }
+  await clickAndWait('.complete');
+  expect(texts('.total')).toEqual(['101 votes in total']);
+  expect(texts('.your-vote')).toHaveLength(6);
+  expect(texts('dl:last-child strong')).toEqual(['14%', '86%', '0%']);
+  expect(texts('dl:nth-of-type(2) strong')).toEqual(['60%', '1%', '14%', '25%', '0%']);
+});
+
+it('schließt die Teamumfrage am 25. Januar 2027 um 10 Uhr Schweizer Zeit', async () => {
+  vi.setSystemTime(Date.parse('2027-01-25T08:59:59Z'));
+  await openPage(EVENT_URL);
+  expect(texts('.metadata time')).toEqual(['25.01.2027']);
+  expect(texts('.status')).toEqual(['Published']);
+  vi.advanceTimersByTime(ONE_SECOND);
+  fixture.detectChanges();
+  expect(texts('.status')).toEqual(['Closed']);
+  expect(texts('.vote-option')).toHaveLength(0);
 });
 
 it('öffnet eine laufende Umfrage über das Highlight', async () => {

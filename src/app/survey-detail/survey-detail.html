@@ -51,7 +51,7 @@
                 {{ question.question || firstQuestion }}
               </h2>
               @if (question.allowMultiple) {
-                <p class="hint">Choose one or more answers.</p>
+                <p class="hint">{{ poll.multipleAnswerHint || 'Choose one or more answers.' }}</p>
               }
               <ol type="A">
                 @for (option of question.options; track option.id) {

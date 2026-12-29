@@ -31,7 +31,7 @@ export class SurveyResults {
       .filter((answers) => isValidSelection(poll, answers));
     const selections = votes.flat();
     const questions = pollQuestions(poll).map((question) => ({
-      title: question.question || poll.title,
+      title: question.resultTitle || question.question || poll.title,
       answers: countAnswers(question, selections),
     }));
     return { questions, total: votes.length };

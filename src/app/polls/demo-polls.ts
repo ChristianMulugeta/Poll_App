@@ -1,4 +1,5 @@
 import type { Category, Poll, PollData, Vote } from './poll';
+import { createTeamEventVotes, TEAM_EVENT } from './team-event';
 
 const ONE_HOUR = 60 * 60 * 1000;
 
@@ -23,18 +24,20 @@ interface DemoPoll {
   options: { text: string; voteCount: number }[];
 }
 
+export const TEAM_ACTIVITY: DemoPoll = {
+  id: 'demo-team-event',
+  title: 'Which team activity should we try?',
+  categoryId: TEAM_ACTIVITIES.id,
+  hoursUntilDeadline: 24,
+  options: [
+    { text: 'Cooking class', voteCount: 6 },
+    { text: 'Escape room', voteCount: 3 },
+    { text: 'Outdoor activity', voteCount: 1 },
+  ],
+};
+
 const DEMO_POLLS: DemoPoll[] = [
-  {
-    id: 'demo-team-event',
-    title: 'Let’s Plan the Next Team Event Together',
-    categoryId: TEAM_ACTIVITIES.id,
-    hoursUntilDeadline: 24,
-    options: [
-      { text: 'Cooking class', voteCount: 6 },
-      { text: 'Escape room', voteCount: 3 },
-      { text: 'Outdoor activity', voteCount: 1 },
-    ],
-  },
+  TEAM_ACTIVITY,
   {
     id: 'demo-wellness',
     title: 'Fit & wellness survey!',
@@ -85,10 +88,12 @@ const DEMO_POLLS: DemoPoll[] = [
   },
 ];
 
-/** Set demo deadlines relative to the first launch. */
+/** Only the four-question team survey has a fixed deadline. */
 export function createDemoData(startTime: number): PollData {
   const polls = DEMO_POLLS.map((demo) => createDemoPoll(demo, startTime));
   const votes = DEMO_POLLS.flatMap((demo, index) => createDemoVotes(demo, polls[index]));
+  polls.push(TEAM_EVENT);
+  votes.push(...createTeamEventVotes());
   return { categories: CATEGORIES, polls, votes };
 }
 

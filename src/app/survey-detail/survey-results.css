@@ -38,7 +38,7 @@ h3 {
 dl {
   display: grid;
   gap: 12px;
-  margin: 12px 0 20px;
+  margin: 14px 0 20px;
   counter-reset: answer;
 }
 

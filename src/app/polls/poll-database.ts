@@ -1,9 +1,10 @@
-import { CATEGORIES, createDemoData } from './demo-polls';
+import { CATEGORIES, createDemoData, TEAM_ACTIVITY } from './demo-polls';
 import type { Category, NewPoll, NewQuestion, Poll, PollData, Question, Vote } from './poll';
 import { isPollClosed, isValidSelection, selectedOptions, validateNewPoll } from './poll-rules';
+import { createTeamEventVotes, TEAM_EVENT } from './team-event';
 
 export const DATABASE_NAME = 'poll-app';
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 const DEMO_DATA_VERSION = 2;
 
 /** Open the database and upgrade older versions. */
@@ -25,7 +26,21 @@ function upgradeDatabase(request: IDBOpenDBRequest, oldVersion: number): void {
     const votes = database.createObjectStore('votes', { keyPath: 'id' });
     votes.createIndex('poll-and-voter', ['pollId', 'voterId'], { unique: true });
   }
-  if (oldVersion < DEMO_DATA_VERSION && request.transaction) saveDemoData(request.transaction);
+  if (!request.transaction) return;
+  if (oldVersion < DEMO_DATA_VERSION) saveDemoData(request.transaction);
+  else if (oldVersion === 2) addTeamEvent(request.transaction);
+}
+
+/** Keep the original single question and its votes under a distinct title. */
+function addTeamEvent(transaction: IDBTransaction): void {
+  const polls = transaction.objectStore('polls');
+  const votes = transaction.objectStore('votes');
+  const original: IDBRequest<Poll | undefined> = polls.get(TEAM_ACTIVITY.id);
+  original.onsuccess = () => {
+    if (original.result) polls.put({ ...original.result, title: TEAM_ACTIVITY.title });
+  };
+  polls.add(TEAM_EVENT);
+  for (const vote of createTeamEventVotes()) votes.add(vote);
 }
 
 /** Add demo data once. */
