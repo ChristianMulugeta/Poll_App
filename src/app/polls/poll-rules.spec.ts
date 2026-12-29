@@ -46,6 +46,9 @@ it('prüft die Auswahl für jede Frage und lehnt fremde oder doppelte IDs ab', (
   expect(isValidSelection(poll, [today])).toBe(false);
   expect(isValidSelection(poll, [today, lake, lake])).toBe(false);
   expect(isValidSelection(poll, [today, lake, 'unknown'])).toBe(false);
+});
+
+it('akzeptiert eine gespeicherte Einzelstimme ohne zusätzliche Felder', () => {
   expect(isValidSelection(POLL, ['option-1'])).toBe(true);
 });
 

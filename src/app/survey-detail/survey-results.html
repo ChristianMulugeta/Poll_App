@@ -7,6 +7,7 @@
 >
   {{ expanded() ? 'Close results' : 'Show results' }}
 </button>
+@let total = results().total;
 <section id="survey-results" aria-labelledby="results-heading" [class.collapsed]="!expanded()">
   <h2 id="results-heading">
     @if (closed()) {
@@ -16,15 +17,15 @@
     }
   </h2>
   <p class="total sr-only" aria-live="polite">
-    {{ results().total }} {{ results().total === 1 ? 'vote' : 'votes' }} in total
+    {{ total }} {{ total === 1 ? 'vote' : 'votes' }} in total
   </p>
-  @if (!results().total) {
+  @if (total === 0) {
     @if (!closed()) {
       <p>Results will be shown here after participants complete the survey.</p>
     }
     <p class="empty">There are no answers yet.</p>
   }
-  <div [class.sr-only]="!results().total">
+  <div [class.sr-only]="total === 0">
     @for (question of results().questions; track $index; let number = $index) {
       <h3>{{ number + 1 }}. {{ question.title }}</h3>
       <dl>

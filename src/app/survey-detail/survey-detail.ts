@@ -2,17 +2,15 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { interval, map } from 'rxjs';
 
 import type { Question } from '../polls/poll';
 import {
-  ONE_SECOND,
   isPollClosed,
   isValidSelection,
   pollQuestions,
   selectedOptions,
 } from '../polls/poll-rules';
-import { LOCAL_VOTER_ID, PollStore } from '../polls/poll-store';
+import { currentTime, LOCAL_VOTER_ID, PollStore } from '../polls/poll-store';
 import { SurveyDialog } from '../survey-dialog/survey-dialog';
 import { SurveyResults } from './survey-results';
 
@@ -25,9 +23,7 @@ import { SurveyResults } from './survey-results';
 export class SurveyDetail {
   protected readonly store = inject(PollStore);
   private readonly params = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
-  private readonly now = toSignal(interval(ONE_SECOND).pipe(map(() => Date.now())), {
-    initialValue: Date.now(),
-  });
+  private readonly now = currentTime();
 
   protected readonly survey = computed(() => {
     const id = this.params().get('id');
@@ -61,7 +57,7 @@ export class SurveyDetail {
     source: () => this.params().get('id'),
     computation: (): string[] => [],
   });
-  protected readonly complete = computed(() => {
+  protected readonly canSubmit = computed(() => {
     const poll = this.survey();
     return !!poll && isValidSelection(poll, this.selection());
   });
@@ -77,19 +73,23 @@ export class SurveyDetail {
       return;
     }
 
-    const selected = this.selection();
     if (question.allowMultiple) {
-      const checked = selected.includes(optionId);
-      this.selection.set(
-        checked ? selected.filter((id) => id !== optionId) : [...selected, optionId],
-      );
+      this.toggleAnswer(optionId);
       return;
     }
-
-    const otherAnswers = selected.filter(
-      (id) => !question.options.some((option) => option.id === id),
-    );
+    const ids = question.options.map((option) => option.id);
+    const otherAnswers = this.selection().filter((id) => !ids.includes(id));
     this.selection.set([...otherAnswers, optionId]);
+  }
+
+  /** Toggle one answer without changing any other selections. */
+  private toggleAnswer(optionId: string): void {
+    const selected = this.selection();
+    if (selected.includes(optionId)) {
+      this.selection.set(selected.filter((id) => id !== optionId));
+    } else {
+      this.selection.set([...selected, optionId]);
+    }
   }
 
   /** Block repeated clicks until the write finishes. */
@@ -100,7 +100,7 @@ export class SurveyDetail {
     this.saving.set(true);
     this.failedPollId.set(undefined);
     try {
-      await this.store.vote(poll.id, answers[0], answers.slice(1));
+      await this.store.vote(poll.id, answers);
     } catch {
       this.failedPollId.set(poll.id);
     } finally {

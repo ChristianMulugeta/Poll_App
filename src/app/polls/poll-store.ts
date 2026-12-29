@@ -1,5 +1,4 @@
-import { DOCUMENT } from '@angular/common';
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, Signal, inject, linkedSignal, signal } from '@angular/core';
 
 import type { NewPoll, Poll, PollData, Vote } from './poll';
 import {
@@ -10,57 +9,59 @@ import {
   transactionFinished,
   writeVote,
 } from './poll-database';
+import { ONE_SECOND } from './poll-rules';
 
-const DATA_CHANGED = 'data-changed';
+/** Update deadlines when data arrives and every second afterwards. */
+export function currentTime(): Signal<number> {
+  const now = linkedSignal({ source: inject(PollStore).data, computation: () => Date.now() });
+  const timer = setInterval(() => now.set(Date.now()), ONE_SECOND);
+  inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  return now.asReadonly();
+}
+
 // Tabs in this browser profile share one voter ID.
 export const LOCAL_VOTER_ID = 'local-profile';
 
 @Injectable({ providedIn: 'root' })
 export class PollStore {
-  private readonly browser = inject(DOCUMENT).defaultView;
   private readonly dataState = signal<PollData | undefined>(undefined);
-  private readonly loadErrorState = signal<unknown>(undefined);
+  private readonly loadErrorState = signal(false);
   private databaseConnection?: Promise<IDBDatabase>;
-  private channel?: BroadcastChannel;
+  private readonly channel = window.BroadcastChannel
+    ? new BroadcastChannel(DATABASE_NAME)
+    : undefined;
   private latestLoadId = 0;
 
   readonly data = this.dataState.asReadonly();
   readonly loadError = this.loadErrorState.asReadonly();
 
-  /** Refresh on focus or when another tab saves a change. */
+  /** Load on startup, on focus and when another tab saves a change. */
   constructor() {
     const reload = (): void => void this.load();
-    if (this.browser?.BroadcastChannel) {
-      this.channel = new this.browser.BroadcastChannel(DATABASE_NAME);
-      this.channel.onmessage = (event: MessageEvent<unknown>) => {
-        if (event.data === DATA_CHANGED) reload();
-      };
-    }
-    this.browser?.addEventListener('focus', reload);
-    inject(DestroyRef).onDestroy(() => this.disconnect(reload));
-  }
-
-  /** Close the channel and database when the app stops. */
-  private disconnect(reload: () => void): void {
-    this.browser?.removeEventListener('focus', reload);
-    this.channel?.close();
-    this.channel = undefined;
-    void this.databaseConnection?.then(
-      (database) => database.close(),
-      () => undefined,
-    );
+    if (this.channel) this.channel.onmessage = reload;
+    window.addEventListener('focus', reload);
+    inject(DestroyRef).onDestroy(() => {
+      window.removeEventListener('focus', reload);
+      this.channel?.close();
+      void this.databaseConnection?.then(
+        (database) => database.close(),
+        () => undefined,
+      );
+    });
+    reload();
   }
 
   /** Only the latest request can update the page. */
   async load(): Promise<void> {
     const loadId = ++this.latestLoadId;
     try {
-      const data = await readPollData(await this.openDatabase());
+      const database = await this.openDatabase();
+      const data = await readPollData(database);
       if (loadId !== this.latestLoadId) return;
       this.dataState.set(data);
-      this.loadErrorState.set(undefined);
-    } catch (error) {
-      if (loadId === this.latestLoadId) this.loadErrorState.set(error);
+      this.loadErrorState.set(false);
+    } catch {
+      if (loadId === this.latestLoadId) this.loadErrorState.set(true);
     }
   }
 
@@ -76,8 +77,8 @@ export class PollStore {
   }
 
   /** Save all selected answers in one vote. */
-  async vote(pollId: string, optionId: string, additionalOptionIds: string[] = []): Promise<void> {
-    const database = await this.openDatabase();
+  async vote(pollId: string, answers: string[]): Promise<void> {
+    const [optionId, ...additionalOptionIds] = answers;
     const vote: Vote = {
       id: crypto.randomUUID(),
       pollId,
@@ -85,6 +86,13 @@ export class PollStore {
       additionalOptionIds,
       voterId: LOCAL_VOTER_ID,
     };
+    await this.saveVote(vote);
+    await this.notifyTabsAndReload();
+  }
+
+  /** Reload if another tab has already saved this vote. */
+  private async saveVote(vote: Vote): Promise<void> {
+    const database = await this.openDatabase();
     try {
       await writeVote(database, vote);
     } catch (error) {
@@ -92,18 +100,17 @@ export class PollStore {
       await this.load();
       throw new Error('Du hast bei dieser Umfrage bereits abgestimmt.');
     }
-    await this.notifyTabsAndReload();
   }
 
   /** Refresh all tabs after a successful write. */
   private async notifyTabsAndReload(): Promise<void> {
-    this.channel?.postMessage(DATA_CHANGED);
+    this.channel?.postMessage('data-changed');
     await this.load();
   }
 
   /** Share the same connection across requests. */
   private openDatabase(): Promise<IDBDatabase> {
-    this.databaseConnection ??= openPollDatabase(this.browser?.indexedDB)
+    this.databaseConnection ??= openPollDatabase(window.indexedDB)
       .then((database) => this.watchVersion(database))
       .catch((error: unknown) => {
         this.databaseConnection = undefined;

@@ -1,97 +1,195 @@
 <dialog
   #dialog
+  class="editor"
   aria-labelledby="dialog-title"
-  (close)="dismissed.emit()"
+  (close)="onClose()"
   (cancel)="saving() && $event.preventDefault()"
 >
-  <form [formGroup]="form" (ngSubmit)="publish(deadlineField)" novalidate>
+  <img class="logo" src="images/poll-app-logo-dark.png" width="119" height="50" alt="Poll App" />
+  <form (ngSubmit)="publish()" novalidate>
+    @let messages = errors;
     <header>
-      <span class="draft">Draft</span>
-      <h2 id="dialog-title">
-        <img src="images/create-survey-heading.png" alt="Create new survey" />
-      </h2>
-      <button type="button" class="cancel" [disabled]="saving()" (click)="dialog.close()">
-        Cancel ×
+      <span class="status draft">Draft</span>
+      <h2 class="survey-title" id="dialog-title" tabindex="-1" autofocus>Create new survey</h2>
+      <button
+        type="button"
+        aria-label="Cancel"
+        class="secondary cancel"
+        [disabled]="saving()"
+        (click)="dialog.close()"
+      >
+        <span>Cancel</span>
+        <img src="icons/close.png" width="24" height="24" alt="" />
       </button>
     </header>
+
     <fieldset class="fields" [disabled]="saving()">
       <div class="details">
-        <label for="survey-title">Survey name (required)</label>
-        <input
-          id="survey-title"
-          formControlName="title"
-          autofocus
-          required
-          [attr.aria-describedby]="errors().title ? 'title-error' : null"
-        />
-        @if (errors().title) {
-          <p id="title-error" role="alert">{{ errors().title }}</p>
-        }
+        <div class="field">
+          <label for="survey-title">Survey name *</label>
+          <input
+            id="survey-title"
+            name="title"
+            [(ngModel)]="title"
+            required
+            [attr.aria-describedby]="messages.title ? 'title-error' : null"
+          />
+          <button
+            type="button"
+            class="delete"
+            aria-label="Clear survey name"
+            (click)="title = ''"
+          ></button>
+          @if (messages.title) {
+            <p id="title-error" role="alert">{{ messages.title }}</p>
+          }
+        </div>
         <div class="optional-fields">
-          <div>
-            <label for="survey-end">End date (optional)</label>
+          <div class="field">
+            <label for="survey-end">Set end date <span>(optional)</span></label>
             <input
               id="survey-end"
               type="datetime-local"
-              formControlName="deadline"
+              name="deadline"
+              [(ngModel)]="deadline"
               #deadlineField
-              [attr.aria-describedby]="errors().deadline ? 'end-error' : null"
+              [attr.aria-describedby]="messages.deadline ? 'end-error' : null"
             />
-            @if (errors().deadline) {
-              <p id="end-error" role="alert">{{ errors().deadline }}</p>
+            <button
+              type="button"
+              class="delete"
+              aria-label="Clear end date"
+              (click)="deadline = ''; deadlineField.value = ''"
+            ></button>
+            @if (messages.deadline) {
+              <p id="end-error" role="alert">{{ messages.deadline }}</p>
             }
           </div>
-          <div>
-            <label for="survey-category">Category (optional)</label>
-            <select id="survey-category" formControlName="categoryId">
+          <label class="category-select">
+            <span>Choose category</span>
+            <select
+              id="survey-category"
+              name="categoryId"
+              [(ngModel)]="categoryId"
+              aria-label="Choose category (optional)"
+            >
               <option value="">No category</option>
               @for (category of categories(); track category.id) {
                 <option [value]="category.id">{{ category.name }}</option>
               }
             </select>
-          </div>
+            @if (categoryName) {
+              <small>{{ categoryName }}</small>
+            }
+          </label>
         </div>
       </div>
-      <div>
-        <label for="description">Description (optional)</label>
-        <textarea id="description" rows="4" formControlName="description"></textarea>
+      <div class="field description">
+        <label for="description">Description <span>(optional)</span></label>
+        <textarea id="description" rows="4" name="description" [(ngModel)]="description"></textarea>
+        <button
+          type="button"
+          class="delete"
+          aria-label="Clear description"
+          (click)="description = ''"
+        ></button>
       </div>
-      <fieldset class="answers" formArrayName="options">
-        <legend>Answers (at least two required)</legend>
-        @for (answer of answers.controls; track answer; let i = $index) {
-          <div class="answer">
-            <label [for]="'answer-' + i">{{ i + 1 }}.</label>
-            <input
-              [id]="'answer-' + i"
-              [formControlName]="i"
-              [attr.aria-label]="'Answer ' + (i + 1)"
-              required
-              [attr.aria-describedby]="errors().options ? 'answers-error' : null"
-            />
-            @if (answers.length > minimumAnswers) {
+
+      <div class="questions">
+        @for (item of questions; track item; let i = $index) {
+          @let answers = item.options;
+          @let questionId = 'question-' + i;
+          <fieldset class="question" [attr.aria-labelledby]="'label-' + i">
+            <div class="question-heading">
+              <label [id]="'label-' + i" [for]="questionId">
+                {{ i + 1 }}. Question{{ i > 0 ? ' *' : '' }}
+              </label>
               <button
                 type="button"
-                [attr.aria-label]="'Remove answer ' + (i + 1)"
-                (click)="answers.removeAt(i)"
-              >
-                ×
+                class="delete"
+                [attr.aria-label]="i === 0 ? 'Clear question 1' : 'Remove question ' + (i + 1)"
+                (click)="removeQuestion(i)"
+              ></button>
+            </div>
+            <input
+              [id]="questionId"
+              [name]="questionId"
+              [(ngModel)]="item.question"
+              [required]="i > 0"
+              [attr.aria-describedby]="messages.questions?.[i] ? 'question-error-' + i : null"
+              [placeholder]="i === 0 ? 'Use survey name' : ''"
+            />
+            @if (messages.questions?.[i]; as error) {
+              <p [id]="'question-error-' + i" role="alert">{{ error }}</p>
+            }
+            <div class="answer-heading">
+              <strong>Answers *</strong>
+              <label>
+                <input type="checkbox" [name]="'multiple-' + i" [(ngModel)]="item.allowMultiple" />
+                Allow multiple answers
+              </label>
+            </div>
+            <div>
+              @for (answer of answers; track $index; let j = $index) {
+                @let answerId = 'answer-' + i + '-' + j;
+                <div class="answer field">
+                  <label [for]="answerId">{{ 'ABCDEF'[j] }}.</label>
+                  <input
+                    [id]="answerId"
+                    [name]="answerId"
+                    [(ngModel)]="answers[j]"
+                    [attr.aria-label]="'Answer ' + (j + 1)"
+                    required
+                    [attr.aria-describedby]="messages.options?.[i] ? 'answers-error-' + i : null"
+                  />
+                  <button
+                    type="button"
+                    class="delete"
+                    [attr.aria-label]="
+                      (answers.length > minAnswers ? 'Remove' : 'Clear') + ' answer ' + (j + 1)
+                    "
+                    (click)="removeAnswer(answers, j)"
+                  ></button>
+                </div>
+              }
+            </div>
+            @if (messages.options?.[i]; as error) {
+              <p [id]="'answers-error-' + i" role="alert">{{ error }}</p>
+            }
+            @if (answers.length < maxAnswers) {
+              <button type="button" class="add" (click)="answers.push('')">
+                Add answer
+                <img src="icons/add-answer.png" width="19" height="19" alt="" />
               </button>
             }
-          </div>
+          </fieldset>
         }
-        @if (errors().options) {
-          <p id="answers-error" role="alert">{{ errors().options }}</p>
-        }
-        <button type="button" class="add" (click)="addAnswer()">Add answer ⊕</button>
-      </fieldset>
+        <button type="button" class="secondary next" (click)="addQuestion()">
+          Add next question
+          <img src="icons/add-answer.png" width="24" height="24" alt="" />
+        </button>
+      </div>
     </fieldset>
     @if (saveError()) {
       <p role="alert">{{ saveError() }}</p>
     }
-    <footer>
-      <button type="submit" [disabled]="saving()">
+    <footer #publishArea>
+      <button class="primary-button" type="submit" [disabled]="saving() || !!publishedId()">
         {{ saving() ? 'Publishing…' : 'Publish' }}
+        <img src="icons/check.png" alt="" />
       </button>
     </footer>
   </form>
+</dialog>
+
+<dialog
+  class="confirmation"
+  #confirmation
+  aria-labelledby="confirmation-title"
+  (close)="dialog.close()"
+>
+  <h2 id="confirmation-title">Your survey is now published!</h2>
+  <button type="button" aria-label="Open survey" (click)="confirmation.close()">
+    <img src="icons/close.png" width="24" height="24" alt="" />
+  </button>
 </dialog>

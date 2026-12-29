@@ -1,4 +1,4 @@
-import type { Category, Poll, Vote } from './poll';
+import type { Category, Poll, PollData, Vote } from './poll';
 
 const ONE_HOUR = 60 * 60 * 1000;
 
@@ -85,14 +85,8 @@ const DEMO_POLLS: DemoPoll[] = [
   },
 ];
 
-interface DemoData {
-  categories: Category[];
-  polls: Poll[];
-  votes: Vote[];
-}
-
 /** Set demo deadlines relative to the first launch. */
-export function createDemoData(startTime: number): DemoData {
+export function createDemoData(startTime: number): PollData {
   const polls = DEMO_POLLS.map((demo) => createDemoPoll(demo, startTime));
   const votes = DEMO_POLLS.flatMap((demo, index) => createDemoVotes(demo, polls[index]));
   return { categories: CATEGORIES, polls, votes };

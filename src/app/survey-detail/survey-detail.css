@@ -44,16 +44,6 @@ article {
   display: none;
 }
 
-.status {
-  display: inline-block;
-  padding: 3px 12px 3px 8px;
-  background: var(--orange);
-  border-radius: 0 14px 0 0;
-  font-weight: 600;
-  line-height: 20px;
-  color: var(--dark-ink);
-}
-
 .metadata {
   display: flex;
   flex-wrap: wrap;
@@ -63,14 +53,6 @@ article {
   font-size: 14px;
   font-weight: 500;
   line-height: 18px;
-}
-
-h1 {
-  margin: 0;
-  color: #ee9236;
-  font:
-    400 56px/50px 'Nerko One',
-    cursive;
 }
 
 .description {
@@ -147,14 +129,14 @@ li + li {
   font-weight: 700;
 }
 
-.vote-option:is(:hover, :focus-visible) {
-  background: rgb(255 207 161 / 40%);
+.vote-option:enabled:is(:hover, :focus-visible) {
+  background: var(--peach);
 }
 
 .answer[aria-pressed='true']::before,
 .selected::before {
   border-color: var(--orange);
-  background: var(--orange) url('../../../public/images/check.png') center / 11px auto no-repeat;
+  background: var(--orange) url('../../../public/icons/check.png') center / 11px auto no-repeat;
 }
 
 .your-vote {
@@ -178,6 +160,10 @@ li + li {
 
 .complete:enabled:is(:hover, :focus-visible) {
   background: rgb(255 183 112 / 60%);
+}
+
+.complete:disabled {
+  opacity: 0.65;
 }
 
 .complete img,
@@ -232,11 +218,6 @@ li + li {
 
   .metadata {
     margin: 19px 0 13px;
-  }
-
-  h1 {
-    font-size: 48px;
-    line-height: 42px;
   }
 
   .description {

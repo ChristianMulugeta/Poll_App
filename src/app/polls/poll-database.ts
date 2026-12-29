@@ -43,16 +43,15 @@ function saveDemoData(transaction: IDBTransaction): void {
 /** Read all three stores in one transaction. */
 export async function readPollData(database: IDBDatabase): Promise<PollData> {
   const transaction = database.transaction(['categories', 'polls', 'votes']);
-  const [categories, polls, votes] = await Promise.all([
-    requestResult<Category[]>(transaction.objectStore('categories').getAll()),
-    requestResult<Poll[]>(transaction.objectStore('polls').getAll()),
-    requestResult<Vote[]>(transaction.objectStore('votes').getAll()),
-    transactionFinished(transaction),
-  ]);
+  const categories: IDBRequest<Category[]> = transaction.objectStore('categories').getAll();
+  const polls: IDBRequest<Poll[]> = transaction.objectStore('polls').getAll();
+  const votes: IDBRequest<Vote[]> = transaction.objectStore('votes').getAll();
+  await transactionFinished(transaction);
+
   // Older databases may only have the first three categories.
   const allCategories = new Map(CATEGORIES.map((category) => [category.id, category]));
-  for (const category of categories) allCategories.set(category.id, category);
-  return { categories: [...allCategories.values()], polls, votes };
+  for (const category of categories.result) allCategories.set(category.id, category);
+  return { categories: [...allCategories.values()], polls: polls.result, votes: votes.result };
 }
 
 /** Give every answer a unique ID, even across questions. */
@@ -79,36 +78,20 @@ export function preparePoll(input: NewPoll): Poll {
   };
 }
 
-/** Check the latest poll in the same transaction as the vote. */
-function voteError(poll: Poll | undefined, vote: Vote): Error | undefined {
-  if (!poll || !isValidSelection(poll, selectedOptions(vote))) {
-    return new Error('Die Antwortoption gehört zu keiner passenden Umfrage.');
-  }
-  if (isPollClosed(poll, Date.now())) return new Error('Diese Umfrage ist bereits abgeschlossen.');
-  return undefined;
-}
-
-/** Write in the callback while the IndexedDB transaction is active. */
+/** Check the deadline and answers in the same transaction as the vote. */
 export function writeVote(database: IDBDatabase, vote: Vote): Promise<void> {
   const transaction = database.transaction(['polls', 'votes'], 'readwrite');
   const request: IDBRequest<Poll | undefined> = transaction.objectStore('polls').get(vote.pollId);
-  let error: Error | undefined;
   request.onsuccess = () => {
-    error = voteError(request.result, vote);
-    if (error) transaction.abort();
-    else transaction.objectStore('votes').add(vote);
+    const poll = request.result;
+    const answers = selectedOptions(vote);
+    if (!poll || isPollClosed(poll, Date.now()) || !isValidSelection(poll, answers)) {
+      transaction.abort();
+      return;
+    }
+    transaction.objectStore('votes').add(vote);
   };
-  return transactionFinished(transaction).catch((reason: unknown) => {
-    throw error ?? reason;
-  });
-}
-
-/** Resolve when the request returns a value. */
-function requestResult<T>(request: IDBRequest<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
+  return transactionFinished(transaction);
 }
 
 /** Wait for the whole transaction to finish. */

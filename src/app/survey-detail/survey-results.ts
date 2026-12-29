@@ -25,10 +25,11 @@ export class SurveyResults {
 
   protected readonly results = computed(() => {
     const poll = this.poll();
-    const votes = this.votes().filter(
-      (vote) => vote.pollId === poll.id && isValidSelection(poll, selectedOptions(vote)),
-    );
-    const selections = votes.flatMap(selectedOptions);
+    const votes = this.votes()
+      .filter((vote) => vote.pollId === poll.id)
+      .map(selectedOptions)
+      .filter((answers) => isValidSelection(poll, answers));
+    const selections = votes.flat();
     const questions = pollQuestions(poll).map((question) => ({
       title: question.question || poll.title,
       answers: countAnswers(question, selections),

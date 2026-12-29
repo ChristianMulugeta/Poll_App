@@ -4,7 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 
 import { App } from './app';
-import { routes } from './app.routes';
+import { APP_ROUTES } from './app.routes';
 import { createDemoData } from './polls/demo-polls';
 import type { Poll } from './polls/poll';
 import { ONE_DAY, ONE_SECOND } from './polls/poll-rules';
@@ -39,19 +39,11 @@ let fixture: ComponentFixture<App>;
 let root: HTMLElement;
 
 /** Simulate a successful vote. */
-async function saveVote(
-  pollId: string,
-  optionId: string,
-  additionalOptionIds: string[] = [],
-): Promise<void> {
+async function saveVote(pollId: string, answers: string[]): Promise<void> {
   await Promise.resolve();
-  data.update((current) => ({
-    ...current,
-    votes: [
-      ...current.votes,
-      { id: 'test-vote', pollId, optionId, additionalOptionIds, voterId: LOCAL_VOTER_ID },
-    ],
-  }));
+  const [optionId, ...additionalOptionIds] = answers;
+  const vote = { id: 'test-vote', pollId, optionId, additionalOptionIds, voterId: LOCAL_VOTER_ID };
+  data.update((current) => ({ ...current, votes: [...current.votes, vote] }));
 }
 
 beforeEach(async () => {
@@ -59,10 +51,10 @@ beforeEach(async () => {
   vi.setSystemTime(START);
   data.set(createDemoData(START));
   vi.resetAllMocks();
-  const store = { data, vote, createPoll, loadError: signal(undefined) };
+  const store = { data, vote, createPoll, loadError: signal(false) };
   await TestBed.configureTestingModule({
     imports: [App],
-    providers: [provideRouter(routes), { provide: PollStore, useValue: store }],
+    providers: [provideRouter(APP_ROUTES), { provide: PollStore, useValue: store }],
   }).compileComponents();
   fixture = TestBed.createComponent(App);
   root = fixture.nativeElement;
@@ -74,32 +66,32 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** Wechselt die Route und wartet auf das Rendern. */
+/** Wait for the new page to render. */
 async function openPage(url: string = '/'): Promise<void> {
   expect(await TestBed.inject(Router).navigateByUrl(url)).toBe(true);
   await fixture.whenStable();
 }
 
-/** Liefert die sichtbaren Texte einer Ergebnis- oder Kartenliste. */
+/** Read the text of each matching element. */
 function texts(selector: string): string[] {
   return Array.from(root.querySelectorAll(selector), (item) => item.textContent.trim());
 }
 
-/** Löst einen Klick am gerenderten Element aus. */
+/** Click an element and update the view. */
 function click(selector: string): void {
   root.querySelector<HTMLElement>(selector)!.click();
   fixture.detectChanges();
 }
 
-/** Wartet nach einer asynchronen Aktion auf die Antwort des Speichers und das Rendering. */
+/** Wait for the app to finish handling the click. */
 async function clickAndWait(selector: string): Promise<void> {
   root.querySelector<HTMLElement>(selector)!.click();
   await fixture.whenStable();
 }
 
-/** Wählt eine Kategorie über das native Auswahlfeld. */
-function selectCategory(value: string): void {
-  const select = root.querySelector('select')!;
+/** Select a category in the list or the survey form. */
+function selectCategory(value: string, selector = 'select'): void {
+  const select = root.querySelector<HTMLSelectElement>(selector)!;
   select.value = value;
   select.dispatchEvent(new Event('change'));
   fixture.detectChanges();
@@ -127,6 +119,15 @@ it('behält die Filter beim Wechsel der Reiter', async () => {
   expect(texts(LIST_TITLES)).toEqual([LUNCH_TITLE]);
 });
 
+it('zeigt fehlende und unbekannte Kategorien unter No category an', async () => {
+  const older = { ...OWN_POLL, id: 'older', title: 'Old poll', categoryId: 'unknown' };
+  data.update((current) => ({ ...current, polls: [...current.polls, older] }));
+  await openPage();
+  selectCategory('uncategorized');
+  expect(texts('.survey-category')).toEqual(['No category', 'No category']);
+  expect(texts(LIST_TITLES)).toEqual([BREAK_TITLE, older.title]);
+});
+
 it('zeigt leere Trefferlisten an und setzt den Filter zurück', async () => {
   await openPage();
   click(PAST_TAB);
@@ -146,14 +147,12 @@ it('öffnet eine laufende Umfrage über das Highlight', async () => {
   await openPage();
   expect(root.querySelector('.survey-card a')?.getAttribute('href')).toBe(TEAM_URL);
   expect(root.querySelector('.highlight-card a')?.getAttribute('href')).toBe(TEAM_URL);
-  click('.highlight-card a');
-  await fixture.whenStable();
+  await clickAndWait('.highlight-card a');
   expect(texts('h1')).toEqual([TEAM_TITLE]);
   expect(texts('.metadata')[0]).toContain('Team activities');
   expect(texts('.status')).toEqual(['Published']);
   expect(texts('article li')).toHaveLength(3);
-  click('.back');
-  await fixture.whenStable();
+  await clickAndWait('.back');
   expect(TestBed.inject(Router).url).toBe('/');
 });
 
@@ -172,8 +171,7 @@ it('zeigt drei bald endende Umfragen nach Frist sortiert', async () => {
 it('öffnet abgeschlossene Umfragen im Lesemodus mit Endergebnis', async () => {
   await openPage();
   click(PAST_TAB);
-  click('.survey-card a');
-  await fixture.whenStable();
+  await clickAndWait('.survey-card a');
   expect(texts('.status')).toEqual(['Closed']);
   expect(texts('#results-heading')).toEqual(['Final results']);
   expect(texts('.total')).toEqual(['5 votes in total']);
@@ -225,21 +223,18 @@ it('sperrt Doppelklicks und markiert die gespeicherte Stimme', async () => {
   expectRecordedVote();
 });
 
+const DAYS = {
+  question: 'Which days work?',
+  allowMultiple: true,
+  options: [
+    { id: 'mon', text: 'Monday' },
+    { id: 'tue', text: 'Tuesday' },
+  ],
+};
+const MULTI_POLL = { ...OWN_POLL, additionalQuestions: [DAYS] };
+
 it('speichert alle Fragen gemeinsam und wertet jede Frage einzeln aus', async () => {
-  const poll = {
-    ...OWN_POLL,
-    additionalQuestions: [
-      {
-        question: 'Which days work?',
-        allowMultiple: true,
-        options: [
-          { id: 'mon', text: 'Monday' },
-          { id: 'tue', text: 'Tuesday' },
-        ],
-      },
-    ],
-  };
-  data.update((current) => ({ ...current, polls: [poll] }));
+  data.update((current) => ({ ...current, polls: [MULTI_POLL] }));
   await openPage('/surveys/own-survey');
   click('.vote-option');
   expect(root.querySelector<HTMLButtonElement>('.complete')?.disabled).toBe(true);
@@ -253,7 +248,20 @@ it('speichert alle Fragen gemeinsam und wertet jede Frage einzeln aus', async ()
   expect(texts('.total')).toEqual(['1 vote in total']);
 });
 
-/** Vergleicht die gespeicherte Auswahl und die aktualisierten Stimmenanteile. */
+it('ändert eine Einzelwahl und nimmt eine Mehrfachauswahl zurück', async () => {
+  data.update((current) => ({ ...current, polls: [MULTI_POLL] }));
+  await openPage('/surveys/own-survey');
+  click('.vote-option');
+  click('section:nth-child(2) .vote-option');
+  click('section:nth-child(2) li:nth-child(2) .vote-option');
+  click('section:nth-child(2) .vote-option');
+  click('li:nth-child(2) .vote-option');
+  await clickAndWait('.complete');
+  expect(vote).toHaveBeenCalledWith(OWN_POLL.id, ['tue', 'b']);
+  expect(texts('dd strong')).toEqual(['0%', '100%', '0%', '100%']);
+});
+
+/** Check the saved vote and the updated percentages. */
 function expectRecordedVote(): void {
   expect(vote).toHaveBeenCalledTimes(1);
   expect(texts('.vote-option')).toEqual([]);
@@ -274,6 +282,15 @@ it('sperrt einen Klick beim Fristablauf vor dem nächsten Timeraufruf', async ()
   expect(texts('.vote-option')).toEqual([]);
 });
 
+it('zeigt neu geladene Umfragen mit genau 48 Stunden Restzeit sofort an', async () => {
+  await openPage();
+  vi.setSystemTime(START + 100);
+  data.set(createDemoData(Date.now()));
+  fixture.detectChanges();
+  expect(texts(HIGHLIGHTS)).toEqual([TEAM_TITLE, WELLNESS_TITLE]);
+  expect(texts('.highlight-card .deadline')).toEqual(['Ends in 1 Day', 'Ends in 2 Days']);
+});
+
 it('aktualisiert Highlights an der 48-Stunden-Grenze und beim Ablauf', async () => {
   vi.setSystemTime(START - ONE_SECOND);
   await openPage();
@@ -289,28 +306,23 @@ it('aktualisiert Highlights an der 48-Stunden-Grenze und beim Ablauf', async () 
   expect(texts(LIST_TITLES)).toEqual([SESSION_TITLE, LUNCH_TITLE, TEAM_TITLE]);
 });
 
-/** Ersetzt ausschließlich die in jsdom fehlenden nativen Dialogmethoden. */
+/** Supply the dialog methods missing in jsdom. */
 function mockDialog(): void {
-  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
-    configurable: true,
-    value(this: HTMLDialogElement): void {
-      this.open = true;
-    },
-  });
-  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
-    configurable: true,
-    value(this: HTMLDialogElement): void {
-      this.dispatchEvent(new Event('close'));
-    },
-  });
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
 }
 
-/** Öffnet den Dialog vom Reiter für abgeschlossene Umfragen aus. */
+/** Open a draft from the past surveys tab. */
 async function openDraft(): Promise<void> {
   mockDialog();
   await openPage();
   click(PAST_TAB);
-  click('.new-survey');
+  await clickAndWait('.new-survey');
   expect(root.querySelector('dialog')?.open).toBe(true);
 }
 
@@ -319,7 +331,7 @@ afterEach(() => {
   Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
 });
 
-/** Übernimmt eine simulierte Tastatureingabe ins reaktive Formular. */
+/** Send an input event to the form. */
 function enter(selector: string, value: string): void {
   const field = root.querySelector<HTMLInputElement>(selector)!;
   field.value = value;
@@ -332,48 +344,168 @@ it('erkennt leere Pflichtfelder und erlaubt das Bearbeiten der Optionsliste', as
   await openDraft();
   click(PUBLISH);
   expect(root.querySelector('#title-error')).toBeTruthy();
-  expect(root.querySelector('#answers-error')).toBeTruthy();
+  expect(root.querySelector('#answers-error-0')).toBeTruthy();
   expect(createPoll).not.toHaveBeenCalled();
-  click('.add');
+  await clickAndWait('.add');
   expect(texts('.answer')).toHaveLength(3);
-  click('[aria-label="Remove answer 2"]');
+  await clickAndWait('[aria-label="Remove answer 2"]');
   expect(texts('.answer')).toHaveLength(2);
 });
 
 it('meldet doppelte Optionen und ein ungültiges Enddatum am Feld', async () => {
   await openDraft();
-  enter('#survey-title', OWN_POLL.title);
-  enter('#answer-0', 'Park');
-  enter('#answer-1', 'park');
+  fillDraft();
+  enter('#answer-0-1', 'park');
   enter('#survey-end', '2000-01-01T12:00');
   click(PUBLISH);
   expect(root.querySelector('#end-error')).toBeTruthy();
-  expect(texts('#answers-error')[0]).toContain('different');
+  expect(texts('#answers-error-0')[0]).toContain('different');
   expect(createPoll).not.toHaveBeenCalled();
+  enter('#answer-0-1', 'Beach');
+  fixture.detectChanges();
+  expect(texts('#answers-error-0')).toEqual([]);
+  expect(texts('#end-error')).toHaveLength(1);
 });
 
-it('behält den Entwurf nach einem Fehler und zeigt die erstellte Umfrage unter Laufend', async () => {
-  await openDraft();
-  createPoll.mockRejectedValueOnce(new Error()).mockResolvedValueOnce({});
+/** Fill in the required fields only. */
+function fillDraft(): void {
   enter('#survey-title', OWN_POLL.title);
-  enter('#answer-0', 'Park');
-  enter('#answer-1', 'Café');
+  enter('#answer-0-0', 'Park');
+  enter('#answer-0-1', 'Café');
+}
+
+it('behält den Entwurf nach einem Fehler und öffnet die Umfrage nach Bestätigung', async () => {
+  await openDraft();
+  createPoll.mockRejectedValueOnce(new Error()).mockResolvedValueOnce(OWN_POLL);
+  fillDraft();
   await clickAndWait(PUBLISH);
   expect(texts('dialog')[0]).toContain('Please try again');
   await clickAndWait(PUBLISH);
   expectPublishedDraft();
+  await clickAndWait('.confirmation button');
+  expect(root.querySelector('dialog')).toBeNull();
+  expect(TestBed.inject(Router).url).toBe('/surveys/own-survey');
 });
 
-/** Prüft gespeicherte Pflichtfelder und die Rückkehr in die Liste. */
+/** Check that optional fields stay empty until the user fills them in. */
 function expectPublishedDraft(): void {
   expect(createPoll).toHaveBeenLastCalledWith({
     title: OWN_POLL.title,
+    question: '',
+    allowMultiple: false,
     options: ['Park', 'Café'],
+    additionalQuestions: [],
     categoryId: '',
     description: '',
     deadline: undefined,
   });
-  expect(root.querySelector('dialog')).toBeNull();
-  expect(root.querySelector(ACTIVE_TAB)?.getAttribute('aria-pressed')).toBe('true');
+  expect(root.querySelector('.confirmation[open]')).toBeTruthy();
   expect(TestBed.inject(Router).url).toBe('/');
+}
+
+it('schließt den Entwurf ohne Speichern oder Seitenwechsel', async () => {
+  await openDraft();
+  fillDraft();
+  click('.cancel');
+  expect(createPoll).not.toHaveBeenCalled();
+  expect(root.querySelector('dialog')).toBeNull();
+  expect(root.querySelector(PAST_TAB)?.getAttribute('aria-pressed')).toBe('true');
+  expect(TestBed.inject(Router).url).toBe('/');
+});
+
+it('leert nur die Texte der ersten Frage und entfernt weitere Fragen komplett', async () => {
+  await openDraft();
+  fillDraft();
+  enter('#question-0', 'Where?');
+  click('.answer-heading input');
+  await clickAndWait('.next');
+  await clickAndWait('[aria-label="Clear question 1"]');
+  expect(texts('.question')).toHaveLength(2);
+  expect(root.querySelector<HTMLInputElement>('.answer-heading input')?.checked).toBe(true);
+  const fields = root.querySelectorAll<HTMLInputElement>('#question-0, [id^=answer-0-]');
+  expect(Array.from(fields, (field) => field.value)).toEqual(['', '', '']);
+  click('[aria-label="Remove question 2"]');
+  expect(texts('.question')).toHaveLength(1);
+});
+
+it('behält beim Entfernen einer Antwort die übrigen Eingaben', async () => {
+  await openDraft();
+  fillDraft();
+  await clickAndWait('.add');
+  enter('#answer-0-2', 'Lake');
+  await clickAndWait('[aria-label="Remove answer 2"]');
+  expect(root.querySelector<HTMLInputElement>('#answer-0-1')?.value).toBe('Lake');
+  enter('#answer-0-1', 'Beach');
+  createPoll.mockResolvedValue(OWN_POLL);
+  await clickAndWait(PUBLISH);
+  expect(createPoll.mock.calls[0][0].options).toEqual(['Park', 'Beach']);
+});
+
+it('behält die letzte Frage, wenn die mittlere gelöscht wird', async () => {
+  await openDraft();
+  createPoll.mockResolvedValue(OWN_POLL);
+  fillDraft();
+  await fillExtraQuestion();
+  await clickAndWait('.next');
+  enter('#question-2', 'Who?');
+  enter('#answer-2-0', 'All');
+  enter('#answer-2-1', 'Team');
+  await clickAndWait('[aria-label="Remove question 2"]');
+  enter('#answer-1-1', 'Friends');
+  await clickAndWait(PUBLISH);
+  expect(createPoll.mock.calls[0][0].additionalQuestions[0].options).toEqual(['All', 'Friends']);
+});
+
+it('prüft Frage und Antworten getrennt und erlaubt sechs Antworten pro Frage', async () => {
+  await openDraft();
+  fillDraft();
+  await clickAndWait('.next');
+  click(PUBLISH);
+  expect(texts('#question-error-1')).toEqual(['Enter a question.']);
+  expect(texts('#answers-error-1')).toHaveLength(1);
+  expect(texts('#answers-error-0')).toHaveLength(0);
+  expect(createPoll).not.toHaveBeenCalled();
+  for (let count = 2; count < 6; count++) click('.question:nth-child(2) .add');
+  expect(texts('.question:nth-child(2) .answer')).toHaveLength(6);
+  expect(texts('.add')).toHaveLength(1);
+});
+
+it('veröffentlicht alle Fragen und Zusatzangaben auch bei Doppelklick nur einmal', async () => {
+  await openDraft();
+  createPoll.mockResolvedValue(OWN_POLL);
+  fillDraft();
+  enter('#description', 'Meet outdoors');
+  enter('#survey-end', '2027-01-02T15:30');
+  enter('#question-0', 'Where?');
+  await fillExtraQuestion();
+  click(PUBLISH);
+  await clickAndWait(PUBLISH);
+  expect(createPoll).toHaveBeenCalledTimes(1);
+  expectCompleteDraft();
+});
+
+/** Select a category and add a question with multiple answers. */
+async function fillExtraQuestion(): Promise<void> {
+  selectCategory('gaming', '#survey-category');
+  await clickAndWait('.next');
+  enter('#question-1', 'When?');
+  enter('#answer-1-0', 'Monday');
+  enter('#answer-1-1', 'Friday');
+  click('.question:nth-child(2) input[type=checkbox]');
+}
+
+/** Check that both questions keep their own answers and settings. */
+function expectCompleteDraft(): void {
+  expect(createPoll).toHaveBeenCalledWith({
+    title: OWN_POLL.title,
+    question: 'Where?',
+    allowMultiple: false,
+    options: ['Park', 'Café'],
+    additionalQuestions: [
+      { question: 'When?', options: ['Monday', 'Friday'], allowMultiple: true },
+    ],
+    description: 'Meet outdoors',
+    categoryId: 'gaming',
+    deadline: new Date('2027-01-02T15:30').getTime(),
+  });
 }

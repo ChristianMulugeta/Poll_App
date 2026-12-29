@@ -7,33 +7,42 @@ export const ONE_DAY = 24 * 60 * 60 * ONE_SECOND;
 
 const ENDING_SOON_WINDOW = 2 * ONE_DAY;
 
-interface PollErrors {
+export interface PollErrors {
   title?: string;
-  options?: string;
+  questions?: (string | undefined)[];
+  options?: (string | undefined)[];
   deadline?: string;
 }
 
 /** Check the title, questions and optional deadline. */
 export function validateNewPoll(poll: NewPoll, now: number): PollErrors {
-  const errors: PollErrors = {};
+  const errors = validateQuestions([poll, ...(poll.additionalQuestions ?? [])]);
   if (poll.title.trim() === '') errors.title = 'Enter a survey name.';
-  for (const question of [poll, ...(poll.additionalQuestions ?? [])]) {
-    const error = questionError(question, question !== poll);
-    if (error) {
-      errors.options = error;
-      break;
-    }
-  }
-  if (poll.deadline !== undefined && (!Number.isFinite(poll.deadline) || poll.deadline <= now)) {
+  const deadline = poll.deadline;
+  if (deadline !== undefined && (!Number.isFinite(deadline) || deadline <= now)) {
     errors.deadline = 'Choose a date and time in the future.';
   }
   return errors;
 }
 
-/** A single question can use the survey title. */
-export function questionError(question: NewQuestion, requireName: boolean): string | undefined {
-  if (requireName && !question.question?.trim()) return 'Enter a question.';
-  const texts = question.options.map((option) => option.trim().toLowerCase());
+/** Only the first question can use the survey name. */
+function validateQuestions(questions: NewQuestion[]): PollErrors {
+  const errors: PollErrors = {};
+  const questionErrors: string[] = [];
+  const answerErrors: string[] = [];
+  for (const [index, question] of questions.entries()) {
+    if (index > 0 && !question.question?.trim()) questionErrors[index] = 'Enter a question.';
+    const message = answerError(question.options);
+    if (message) answerErrors[index] = message;
+  }
+  if (questionErrors.length) errors.questions = questionErrors;
+  if (answerErrors.length) errors.options = answerErrors;
+  return errors;
+}
+
+/** Compare the answers within one question. */
+function answerError(options: string[]): string | undefined {
+  const texts = options.map((option) => option.trim().toLowerCase());
   if (texts.length > MAX_ANSWERS) return 'Use up to six answers per question.';
   if (texts.length < MIN_ANSWERS || texts.includes('')) {
     return 'Enter at least two answers and fill in every answer field.';
@@ -73,11 +82,9 @@ export function isPollClosed(poll: Poll, now: number): boolean {
 
 /** Include polls with exactly 48 hours left. */
 export function isPollEndingSoon(poll: Poll, now: number): boolean {
-  if (poll.deadline === undefined || isPollClosed(poll, now)) {
-    return false;
-  }
-
-  return poll.deadline - now <= ENDING_SOON_WINDOW;
+  if (poll.deadline === undefined) return false;
+  const remaining = poll.deadline - now;
+  return remaining > 0 && remaining <= ENDING_SOON_WINDOW;
 }
 
 /** Put undated polls last and break ties by ID. */

@@ -3,12 +3,12 @@
 </header>
 
 <main>
-  <app-home-intro [disabled]="!data()" (newSurvey)="showSurveyDialog.set(true)" />
+  <app-home-intro [disabled]="!store.data()" (newSurvey)="showSurveyDialog.set(true)" />
 
   <section class="surveys" aria-labelledby="surveys-heading">
     <h2 id="surveys-heading">Your surveys</h2>
 
-    @if (data(); as surveyData) {
+    @if (store.data(); as surveyData) {
       @if (endingSoonPolls().length > 0) {
         <section class="ending-soon" aria-labelledby="ending-soon-heading">
           <h3 id="ending-soon-heading">Ending soon surveys</h3>
@@ -18,19 +18,19 @@
             role="region"
             aria-labelledby="ending-soon-heading"
           >
-            @for (entry of endingSoonPolls(); track entry.poll.id) {
+            @for (poll of endingSoonPolls(); track poll.id) {
               <article class="highlight-card">
-                <p>{{ entry.category?.name ?? 'No category' }}</p>
+                <p>{{ categoryName(poll.categoryId) }}</p>
                 <h4>
-                  <a [routerLink]="['/surveys', entry.poll.id]">{{ entry.poll.title }}</a>
+                  <a [routerLink]="['/surveys', poll.id]">{{ poll.title }}</a>
                 </h4>
-                @if (entry.poll.deadline !== undefined) {
+                @if (poll.deadline !== undefined) {
                   <time
                     class="deadline"
-                    [attr.datetime]="entry.poll.deadline | date: 'yyyy-MM-ddTHH:mm:ssZZZZZ'"
-                    [title]="entry.poll.deadline | date: 'MMM d, y, HH:mm'"
+                    [attr.datetime]="poll.deadline | date: 'yyyy-MM-ddTHH:mm:ssZZZZZ'"
+                    [title]="poll.deadline | date: 'MMM d, y, HH:mm'"
                   >
-                    {{ deadlineLabel(entry.poll.deadline) }}
+                    {{ deadlineLabel(poll.deadline) }}
                   </time>
                 }
               </article>
@@ -71,29 +71,29 @@
             <option value="uncategorized">No category</option>
           </select>
           @if (selectedCategory()) {
-            <small>{{ categoryName() }}</small>
+            <small>{{ categoryName(selectedCategory()) }}</small>
           }
         </label>
       </div>
 
       <div class="survey-list">
-        @for (entry of visiblePolls(); track entry.poll.id) {
+        @for (poll of visiblePolls(); track poll.id) {
           <article class="survey-card">
-            <p class="survey-category">{{ entry.category?.name ?? 'No category' }}</p>
+            <p class="survey-category">{{ categoryName(poll.categoryId) }}</p>
             <h3>
-              <a [routerLink]="['/surveys', entry.poll.id]">{{ entry.poll.title }}</a>
+              <a [routerLink]="['/surveys', poll.id]">{{ poll.title }}</a>
             </h3>
 
-            @if (entry.poll.deadline !== undefined) {
+            @if (poll.deadline !== undefined) {
               <time
                 class="deadline"
-                [attr.datetime]="entry.poll.deadline | date: 'yyyy-MM-ddTHH:mm:ssZZZZZ'"
-                [title]="entry.poll.deadline | date: 'MMM d, y, HH:mm'"
+                [attr.datetime]="poll.deadline | date: 'yyyy-MM-ddTHH:mm:ssZZZZZ'"
+                [title]="poll.deadline | date: 'MMM d, y, HH:mm'"
               >
                 @if (activeTab() === 'past') {
-                  Ended on {{ entry.poll.deadline | date: 'dd.MM.yyyy' }}
+                  Ended on {{ poll.deadline | date: 'dd.MM.yyyy' }}
                 } @else {
-                  {{ deadlineLabel(entry.poll.deadline) }}
+                  {{ deadlineLabel(poll.deadline) }}
                 }
               </time>
             } @else {
@@ -104,10 +104,10 @@
           <p class="survey-message" role="status">No surveys match this filter.</p>
         }
       </div>
-    } @else if (loadError()) {
+    } @else if (store.loadError()) {
       <div class="survey-message">
         <p role="alert">The surveys could not be loaded.</p>
-        <button type="button" (click)="retryLoad()">Try again</button>
+        <button type="button" (click)="store.load()">Try again</button>
       </div>
     } @else {
       <p class="survey-message" role="status">Loading surveys…</p>
@@ -115,10 +115,9 @@
   </section>
 </main>
 
-@if (showSurveyDialog() && data(); as surveyData) {
+@if (showSurveyDialog() && store.data(); as surveyData) {
   <app-survey-dialog
     [categories]="surveyData.categories"
-    (published)="showPublishedSurvey()"
     (dismissed)="showSurveyDialog.set(false)"
   />
 }

@@ -37,6 +37,10 @@ button:disabled {
   cursor: default;
 }
 
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
 :focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 3px;
@@ -49,6 +53,31 @@ button:disabled {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+.status {
+  display: inline-block;
+  padding: 3px 12px 3px 8px;
+  background: var(--orange);
+  border-radius: 0 14px 0 0;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dark-ink);
+}
+
+.survey-title {
+  margin: 0;
+  color: #ee9236;
+  font:
+    400 56px/50px 'Nerko One',
+    cursive;
+}
+
+@media (max-width: 42rem) {
+  .survey-title {
+    font-size: 48px;
+    line-height: 42px;
+  }
 }
 
 .primary-button {
